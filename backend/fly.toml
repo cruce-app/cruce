@@ -1,5 +1,7 @@
 # Backend de Cruce en Fly.io. Una app por ambiente con esta misma máquina: el nombre se pasa al desplegar,
 # por ejemplo `fly deploy -a cruce-api-testing --ha=false`. Los secretos van con `fly secrets import`, nunca aquí.
+# Al desplegar, el proceso viejo tiene este tiempo para terminar los avisos que estaba enviando (por defecto son 5 s).
+kill_timeout = "20s"
 primary_region = "sjc" # San José (California), cerca de Supabase (Oregon); Fly ya no deja crear máquinas en sea
 
 [build]

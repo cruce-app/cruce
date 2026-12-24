@@ -8,18 +8,18 @@ Este servicio se encarga de lo que Supabase no resuelve solo:
 |---|---|
 | Recibir los Database Webhooks de `movements` | Listo (`POST /webhooks/movements`), desplegado en Fly.io (CP8) |
 | Páginas de OAuth para conectar Claude (`GET /oauth/consent` y `GET /oauth/conexiones`) | Listo en local (cambio `mcp-cruce`); ver "Conectar Claude" |
-| Avisarle a la otra persona con una notificación push (APNs) | Pendiente: hoy solo deja un log |
+| Avisarle a la otra persona con una notificación push (APNs) | Listo en local (cambio `notificaciones-push`); ver "Notificaciones push" |
 | Recordatorio mensual para saldar | Pendiente |
-| Limpiar invitaciones vencidas | Pendiente |
 
 Solo usa la librería estándar de Go.
 
 ## Logs
 
 - **Formato:** una línea JSON por evento (`slog`).
-- **Cada aviso de Supabase** deja `movimiento cambió` con `type` (`INSERT` o `UPDATE`; un borrado suave llega como `UPDATE`), `ledger`, `movement`, `kind`, `amount` y `created_by`.
+- **Cada aviso de Supabase** deja `movimiento cambió` con `type` (`INSERT` o `UPDATE`; un borrado suave llega como `UPDATE`), `ledger`, `movement`, `kind`, `amount`, `created_by` y `updated_by`.
+- **Con push activo**, además: `aviso enviado` (`enviados` de `teléfonos`), `teléfono olvidado` cuando Apple ya no lo reconoce, y `no se pudo avisar` con el motivo de Apple.
 - **Un aviso rechazado** deja `webhook rechazado` con `motivo` (`no autorizado`, `JSON inválido`, `tabla inesperada` o `sin registro`) y `status`.
-- **Lo que nunca se escribe:** el concepto, los nombres, el header `Authorization` ni el cuerpo que llegó.
+- **Lo que nunca se escribe:** el concepto, los nombres, el texto del aviso, el identificador de un teléfono, el header `Authorization` ni el cuerpo que llegó.
 
 ## Correr en local
 
@@ -49,6 +49,29 @@ curl localhost:8080/healthz
    - `BACKEND_PORT` y `WEBHOOK_SECRET` cambian el puerto y el secreto (solo letras, números, `-` y `_`).
 
 3. **Comprueba:** anotar, editar o eliminar un gasto (en la app "Cruce Dev" o por la API) deja una línea en la terminal del backend. Lo que respondió el backend queda en `net._http_response`.
+
+## Notificaciones push
+
+Cuando alguien anota un gasto o un pago, o elimina un movimiento, el backend le avisa a la otra persona del cruce:
+
+1. El webhook trae el cambio y quién lo hizo (`movements.updated_by`). El backend responde 202 y sigue aparte.
+2. `push_targets` (función de la base, solo para la llave del servidor) da el nombre, el saldo y los teléfonos de la otra persona, si tiene los avisos encendidos.
+3. `internal/apns` firma un JWT ES256 y envía el aviso por HTTP/2. Si Apple ya no reconoce un teléfono, `forget_device` lo borra.
+
+Editar un movimiento no avisa. No hay reintentos: el movimiento siempre se ve al abrir la app.
+
+**Variables.** Sin ninguna `APNS_*`, el backend arranca con una advertencia y solo escribe en el log. Con alguna, tienen que estar completas o no arranca (dice cuál falta, nunca su valor):
+
+| Variable | Qué es |
+|---|---|
+| `APNS_TEAM_ID` | El Team ID de Apple Developer (10 caracteres) |
+| `APNS_SANDBOX_KEY_ID` y `APNS_SANDBOX_KEY` | La llave para apps instaladas desde Xcode |
+| `APNS_PRODUCTION_KEY_ID` y `APNS_PRODUCTION_KEY` | La llave para TestFlight y la App Store |
+| `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` | El proyecto y su llave secreta (`sb_secret_…`, o la `service_role` anterior) |
+
+- `APNS_…_KEY` es el archivo `.p8` en base64, en una sola línea (`base64 -i AuthKey_XXXXXXXXXX.p8`).
+- Basta con un entorno. Con los dos, cada teléfono se prueba en sandbox y después en producción.
+- El `.p8` se descarga una sola vez. Nunca va al repo ni al chat.
 
 ## Conectar Claude: páginas de OAuth
 
@@ -114,7 +137,7 @@ SUPABASE_URL=https://pqdjiecynyjnianslikp.supabase.co
 
 Para las páginas de OAuth (cambio `mcp-cruce`) se agrega `SUPABASE_ANON_KEY=<la clave anónima o publicable de ese proyecto>`. Es pública por diseño, pero se pone con `fly secrets import` como las demás.
 
-- `SUPABASE_SERVICE_ROLE_KEY` se agrega en el CP9, cuando el backend la use.
+- Para las notificaciones push se agregan `SUPABASE_SERVICE_ROLE_KEY` y las `APNS_*` (ver "Notificaciones push"), también con `fly secrets import`.
 - Para rotar el secreto, vuelve a correr `fly secrets import` y edita el header del webhook en Supabase.
 
 ### Desplegar y revisar

@@ -70,8 +70,8 @@ func TestWebhookNotifiesOnSoftDelete(t *testing.T) {
 	s, rec := newTestServer()
 	body := `{"type":"UPDATE","table":"movements","schema":"public","record":{
 		"id":"m1","ledger_id":"l1","kind":"expense","payer_id":"joan","amount":36000,
-		"concept":"Almuerzo","created_by":"joan","deleted_at":"2026-10-27T12:05:00+00:00"},
-		"old_record":{"id":"m1","ledger_id":"l1","kind":"expense","amount":36000}}`
+		"concept":"Almuerzo","created_by":"joan","updated_by":"jesus","deleted_at":"2026-10-27T12:05:00+00:00"},
+		"old_record":{"id":"m1","ledger_id":"l1","kind":"expense","amount":36000,"deleted_at":null}}`
 	req := httptest.NewRequest(http.MethodPost, "/webhooks/movements", strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer secreto")
 	res := httptest.NewRecorder()
@@ -79,8 +79,31 @@ func TestWebhookNotifiesOnSoftDelete(t *testing.T) {
 	if res.Code != http.StatusAccepted {
 		t.Fatalf("esperaba 202, llegó %d: %s", res.Code, res.Body.String())
 	}
-	if len(rec.events) != 1 || rec.events[0].Type != "UPDATE" || rec.events[0].MovementID != "m1" {
+	if len(rec.events) != 1 || rec.events[0].Type != "UPDATE" || rec.events[0].MovementID != "m1" ||
+		rec.events[0].UpdatedBy != "jesus" || !rec.events[0].JustDeleted || !rec.events[0].Deleted {
 		t.Fatalf("evento inesperado: %+v", rec.events)
+	}
+}
+
+// Editar un movimiento, o cambiar uno que ya estaba eliminado, no es eliminarlo.
+func TestWebhookTellsEditsFromDeletes(t *testing.T) {
+	const deleted = `"deleted_at":"2026-10-27T12:05:00+00:00"`
+	for name, c := range map[string]struct{ now, before string }{
+		"editar":           {`"deleted_at":null`, `"deleted_at":null`},
+		"ya estaba":        {deleted, deleted},
+		"volvió a existir": {`"deleted_at":null`, deleted},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s, rec := newTestServer()
+			body := `{"type":"UPDATE","table":"movements","record":{"id":"m1","updated_by":null,` + c.now +
+				`},"old_record":{"id":"m1",` + c.before + `}}`
+			req := httptest.NewRequest(http.MethodPost, "/webhooks/movements", strings.NewReader(body))
+			req.Header.Set("Authorization", "Bearer secreto")
+			s.Routes().ServeHTTP(httptest.NewRecorder(), req)
+			if len(rec.events) != 1 || rec.events[0].JustDeleted || rec.events[0].UpdatedBy != "" {
+				t.Fatalf("evento inesperado: %+v", rec.events)
+			}
+		})
 	}
 }
 

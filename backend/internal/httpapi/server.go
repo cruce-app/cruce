@@ -2,9 +2,9 @@
 //
 // La app habla directo con Supabase para leer y escribir movimientos.
 // Este servicio solo hace lo que Supabase no resuelve solo:
-//   - recibir los Database Webhooks de la tabla movements y avisar a la otra persona;
+//   - recibir los Database Webhooks de la tabla movements y avisarle a la otra persona (notify.PushNotifier);
 //   - servir las páginas de OAuth para conectar Claude (/oauth/consent y /oauth/conexiones, en oauth.go);
-//   - (próximo) recordatorio mensual para saldar y limpieza de invitaciones vencidas.
+//   - (próximo) recordatorio mensual para saldar.
 package httpapi
 
 import (
@@ -60,6 +60,8 @@ type movementRecord struct {
 	Amount    int64  `json:"amount"`
 	Concept   string `json:"concept"`
 	CreatedBy string `json:"created_by"`
+	UpdatedBy string `json:"updated_by"` // null si el cambio se hizo sin sesión
+	DeletedAt string `json:"deleted_at"` // null si no está eliminado
 }
 
 func (s *Server) handleMovementWebhook(w http.ResponseWriter, r *http.Request) {
@@ -93,9 +95,13 @@ func (s *Server) handleMovementWebhook(w http.ResponseWriter, r *http.Request) {
 		MovementID: record.ID,
 		PayerID:    record.PayerID,
 		CreatedBy:  record.CreatedBy,
+		UpdatedBy:  record.UpdatedBy,
 		Concept:    record.Concept,
 		Amount:     record.Amount,
 		Kind:       record.Kind,
+		Deleted:    record.DeletedAt != "",
+		JustDeleted: payload.Record != nil && payload.OldRecord != nil &&
+			payload.Record.DeletedAt != "" && payload.OldRecord.DeletedAt == "",
 	}
 	if err := s.notifier.MovementChanged(r.Context(), event); err != nil {
 		s.logger.Error("no se pudo notificar", "err", err)

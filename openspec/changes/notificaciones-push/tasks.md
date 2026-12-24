@@ -10,12 +10,12 @@ Los grupos 1 a 4 no necesitan la membresía activa. El 5 y el 6 sí.
 
 ## 2. Backend
 
-- [ ] 2.1 Textos y reglas de D5, con pruebas de cada fila de la tabla: los cinco textos, editar, reenviar y `updated_by` en null
-- [ ] 2.2 Cliente de la base: `push_targets` y `forget_device`, con los dos formatos de llave, contra un servidor falso
-- [ ] 2.3 Cliente de APNs (JWT, encabezados, payload y respuestas), contra un servidor falso con HTTP/2: envío correcto, `410`, `BadDeviceToken` con uno y dos entornos, y la firma verificada con la llave pública
-- [ ] 2.4 Configuración de D7: sin variables usa `LogNotifier`; incompleta o inválida no arranca y no muestra valores
-- [ ] 2.5 Webhook: lee `updated_by` y `deleted_at`, responde sin esperar el envío y espera los envíos en curso al apagar
-- [ ] 2.6 Pruebas de que el log y las páginas de OAuth no contienen concepto, nombres, teléfonos ni secretos; `gofmt`, `go vet`, `staticcheck` y `go test -race` en verde
+- [x] 2.1 Textos y reglas de D5, con pruebas de cada fila de la tabla: los cinco textos, editar, reenviar y `updated_by` en null
+- [x] 2.2 Cliente de la base: `push_targets` y `forget_device`, con los dos formatos de llave, contra un servidor falso
+- [x] 2.3 Cliente de APNs (JWT, encabezados, payload y respuestas), contra un servidor falso con HTTP/2: envío correcto, `410`, `BadDeviceToken` con uno y dos entornos, y la firma verificada con la llave pública
+- [x] 2.4 Configuración de D7: sin variables usa `LogNotifier`; incompleta o inválida no arranca y no muestra valores
+- [x] 2.5 Webhook: lee `updated_by` y `deleted_at`, responde sin esperar el envío y espera los envíos en curso al apagar
+- [x] 2.6 Pruebas de que el log y las páginas de OAuth no contienen concepto, nombres, teléfonos ni secretos; `gofmt`, `go vet`, `staticcheck` y `go test -race` en verde
 
 ## 3. CruceCore
 
