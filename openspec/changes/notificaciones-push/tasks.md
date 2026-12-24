@@ -19,16 +19,16 @@ Los grupos 1 a 4 no necesitan la membresía activa. El 5 y el 6 sí.
 
 ## 3. CruceCore
 
-- [ ] 3.1 `NotificationStore`, sus protocolos y los dobles en memoria, con pruebas: cuándo pide el permiso, registro en cada arranque, preferencia que vuelve atrás si falla, cerrar sesión con y sin red, y cambio de cuenta en el mismo teléfono
-- [ ] 3.2 Abrir el cruce de un aviso: con un cruce, con varios, antes de tener la sesión lista y con un cruce que ya no está; pruebas
-- [ ] 3.3 `swift test` y `swift format lint --strict` en verde
+- [x] 3.1 `NotificationStore`, sus protocolos y los dobles en memoria, con pruebas: cuándo pide el permiso, registro en cada arranque, preferencia que vuelve atrás si falla, cerrar sesión con y sin red, y cambio de cuenta en el mismo teléfono
+- [x] 3.2 Abrir el cruce de un aviso: con un cruce, con varios, antes de tener la sesión lista y con un cruce que ya no está; pruebas
+- [x] 3.3 `swift test` y `swift format lint --strict` en verde
 
 ## 4. App
 
-- [ ] 4.1 `UIApplicationDelegate`, `UNUserNotificationCenter` y `SupabaseDeviceDirectory`; conectarlos en `AppStores.live()`, en cerrar sesión y en borrar la cuenta
+- [x] 4.1 `UIApplicationDelegate`, `UNUserNotificationCenter` y `SupabaseDeviceDirectory`; conectarlos en `AppStores.live()`, en cerrar sesión y en borrar la cuenta
 - [ ] 4.2 Ajustes: el switch real y la fila para el permiso negado; `-screen settingsNotificationsOff`, su vista previa y su fila en `CLAUDE.md` §5
-- [ ] 4.3 Compilar `Cruce`, `Cruce Test` y `Cruce Prod`, y probar en el simulador con `xcrun simctl push` que el aviso se ve y abre el cruce correcto con la app cerrada, en segundo plano y abierta
-- [ ] 4.4 Recorrido local: anotar, saldar, pagar una parte y eliminar, con el backend enviando a un APNs falso
+- [x] 4.3 Compilar `Cruce`, `Cruce Test` y `Cruce Prod`, y probar en el simulador con `xcrun simctl push` que el aviso se ve y abre el cruce correcto con la app cerrada, en segundo plano y abierta
+- [x] 4.4 Recorrido local: anotar, saldar, pagar una parte y eliminar, con el backend enviando a un APNs falso
 
 ## 5. Con la membresía activa: testing
 
