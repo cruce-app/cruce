@@ -142,6 +142,20 @@ struct NotificationStoreTests {
 
     // MARK: - Cerrar sesión
 
+    @Test("Volver a la app mientras se guarda el switch no lo devuelve a lo de antes")
+    func staleReadDoesNotFlipTheSwitch() async {
+        let world = await makeWorld(linkedTo: [jesusID], permission: .granted)
+        let devices = SlowDeviceDirectory(delay: .milliseconds(100))
+        let store = NotificationStore(
+            session: world.session, system: world.system, devices: devices, defaults: world.defaults)
+        let change = Task { await store.setNotifiesMovements(false) }
+        while !store.isSavingPreference { await Task.yield() }
+        await store.sync()
+        await change.value
+        #expect(!store.notifiesMovements)
+        #expect(await !devices.isOn)
+    }
+
     @Test("Cerrar sesión borra el teléfono de la base y lo apaga en iOS")
     func signOut() async {
         let world = await makeWorld(linkedTo: [jesusID])
@@ -164,6 +178,22 @@ struct NotificationStoreTests {
         await world.store.signOut { await world.session.signOut() }
         #expect(ContinuousClock.now - start < .seconds(5))
         #expect(await !world.system.isRegistered)
+    }
+
+    @Test("Cerrar sesión no espera a una base que ignora la cancelación", .timeLimit(.minutes(1)))
+    func signOutWithStubbornDirectory() async {
+        let world = await makeWorld(linkedTo: [jesusID], permission: .granted)
+        let store = NotificationStore(
+            session: world.session, system: world.system, devices: SlowDeviceDirectory(delay: .seconds(3)),
+            defaults: world.defaults, signOutLimit: .milliseconds(50))
+        let registration = Task { await store.received(token: token) }
+        await Task.yield()
+        let start = ContinuousClock.now
+        await store.signOut { await world.session.signOut() }
+        #expect(ContinuousClock.now - start < .seconds(2))
+        #expect(world.session.userID == nil)
+        #expect(await !world.system.isRegistered)
+        registration.cancel()
     }
 
     @Test("Un token que llega después de cerrar sesión no se registra")
@@ -327,5 +357,26 @@ struct NotificationStoreTests {
         #expect(PushPayload.cruceID(from: ["ledger_id": "otra cosa"]) == nil)
         #expect(PushPayload.cruceID(from: ["ledger_id": 7]) == nil)
         #expect(PushPayload.cruceID(from: [:]) == nil)
+    }
+}
+
+/// Una base lenta que ignora la cancelación. Las lecturas contestan enseguida lo que haya guardado.
+private actor SlowDeviceDirectory: DeviceDirectory {
+    private(set) var isOn = true
+    private let delay: Duration
+
+    init(delay: Duration) { self.delay = delay }
+
+    func register(token: String, for userID: UUID) async throws { await wait() }
+    func unregister(token: String, for userID: UUID) async throws { await wait() }
+    func notifiesMovements(for userID: UUID) async throws -> Bool { isOn }
+    func setNotifiesMovements(_ isOn: Bool, for userID: UUID) async throws {
+        await wait()
+        self.isOn = isOn
+    }
+
+    private func wait() async {
+        let delay = delay
+        await Task.detached { try? await Task.sleep(for: delay) }.value
     }
 }

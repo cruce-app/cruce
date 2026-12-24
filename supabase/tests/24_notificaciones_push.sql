@@ -4,10 +4,12 @@
 -- "La preferencia de avisos SHALL verla y cambiarla solo su dueña o dueño."
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(56);
+select plan(61);
 
+-- La sesión de cada persona tiene su mismo identificador.
 create function pg_temp.as_user(p_user text) returns void language sql as $$
-  select set_config('request.jwt.claims', '{"sub":"' || p_user || '","role":"authenticated"}', true);
+  select set_config('request.jwt.claims',
+    '{"sub":"' || p_user || '","role":"authenticated","session_id":"' || p_user || '"}', true);
 $$;
 create function pg_temp.token(p_char text) returns text language sql as $$ select repeat(p_char, 64) $$;
 -- Los teléfonos que devuelve push_targets, en orden.
@@ -21,6 +23,8 @@ insert into auth.users (id, email) values
   ('24000000-0000-0000-0000-000000000001', 'joan@example.com'),
   ('24000000-0000-0000-0000-000000000002', 'jesus@example.com'),
   ('24000000-0000-0000-0000-000000000003', 'ana@example.com');
+insert into auth.sessions (id, user_id)
+  select id, id from auth.users where id::text like '24000000-%';
 insert into public.profiles (id, display_name) values
   ('24000000-0000-0000-0000-000000000001', 'Joan'),
   ('24000000-0000-0000-0000-000000000002', 'Jesús'),
@@ -180,6 +184,31 @@ select is(public.push_targets(current_setting('t.ledger')::uuid, '24000000-0000-
   'Quien no es del cruce no le avisa a nadie');
 select is(public.push_targets(current_setting('t.ledger')::uuid, null), null, 'Sin autor no hay aviso');
 reset role;
+
+-- Supabase cierra la sesión en todos los teléfonos a la vez: los demás dejan de recibir avisos aunque no se borren.
+delete from auth.sessions where id = '24000000-0000-0000-0000-000000000001';
+set local role service_role;
+select is(pg_temp.target_tokens('24000000-0000-0000-0000-000000000002'), null,
+  'Un teléfono con la sesión cerrada no recibe avisos');
+reset role;
+select pg_temp.as_user('24000000-0000-0000-0000-000000000001');
+select throws_ok($$select public.register_device(pg_temp.token('a'), 'com.joanrojas.cruce.staging')$$, '28000', null,
+  'Con la sesión cerrada no se vuelve a registrar, aunque el token siga vigente');
+select set_config('request.jwt.claims',
+  '{"sub":"24000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select throws_ok($$select public.register_device(pg_temp.token('a'), 'com.joanrojas.cruce.staging')$$, '28000', null,
+  'Un token que no dice su sesión no registra un teléfono');
+insert into auth.sessions (id, user_id) values
+  ('24000000-0000-0000-0000-0000000000f1', '24000000-0000-0000-0000-000000000001');
+select set_config('request.jwt.claims', '{"sub":"24000000-0000-0000-0000-000000000001","role":"authenticated",'
+  || '"session_id":"24000000-0000-0000-0000-0000000000f1"}', true);
+select lives_ok($$select public.register_device(pg_temp.token('a'), 'com.joanrojas.cruce.staging')$$,
+  'Joan vuelve a entrar en ese teléfono');
+set local role service_role;
+select is(pg_temp.target_tokens('24000000-0000-0000-0000-000000000002'), 'a', 'Con la sesión nueva vuelve a recibir avisos');
+reset role;
+insert into auth.sessions (id, user_id) values
+  ('24000000-0000-0000-0000-000000000001', '24000000-0000-0000-0000-000000000001');
 
 update public.notification_preferences set movements = false where user_id = '24000000-0000-0000-0000-000000000001';
 set local role service_role;

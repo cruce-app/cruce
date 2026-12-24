@@ -95,6 +95,10 @@ Un teléfono SHALL recibir avisos únicamente de la cuenta que tiene la sesión 
 - **WHEN** Joan cierra sesión y Jesús anota un gasto
 - **THEN** a ese teléfono no le llega ningún aviso
 
+#### Scenario: Cerrar sesión con otro teléfono en la misma cuenta
+- **WHEN** Joan usa Cruce en dos teléfonos, cierra sesión en uno (lo que la cierra en los dos) y Jesús anota un gasto
+- **THEN** a ninguno de los dos le llega el aviso hasta que Joan vuelva a entrar en él
+
 #### Scenario: Otra persona entra en el mismo teléfono
 - **WHEN** Joan cierra sesión y Ana entra en ese teléfono
 - **THEN** el teléfono recibe los avisos de Ana y ninguno de Joan

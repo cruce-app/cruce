@@ -90,11 +90,20 @@ func (c *Client) Send(ctx context.Context, device notify.Device, message notify.
 	if err != nil {
 		return err
 	}
+	// Un teléfono es de un solo entorno, y no se sabe de cuál. Si uno falla por otra cosa, como una llave revocada, se
+	// prueba el siguiente; el fallo se informa solo si nadie recibió el aviso.
+	var failure error
 	for _, environment := range c.environments {
 		err := c.post(ctx, environment, device, message.MovementID, payload)
-		if !errors.Is(err, errBadDeviceToken) {
+		switch {
+		case err == nil, errors.Is(err, notify.ErrDeviceGone):
 			return err
+		case !errors.Is(err, errBadDeviceToken) && failure == nil:
+			failure = err
 		}
+	}
+	if failure != nil {
+		return failure
 	}
 	return fmt.Errorf("%w: %w", notify.ErrDeviceGone, errBadDeviceToken)
 }

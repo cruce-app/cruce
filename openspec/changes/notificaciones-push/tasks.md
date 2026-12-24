@@ -35,7 +35,7 @@ Los grupos 1 a 4 no necesitan la membresía activa. El 5 y el 6 sí.
 - [ ] 5.1 Joan crea la llave de APNs para sandbox y guarda el `.p8` fuera del repo
 - [ ] 5.2 Agregar la capacidad Push Notifications en `project.yml` y el Team ID en `ios/Config.xcconfig`, para que `xcodegen` no lo borre; compilar en el iPhone
 - [ ] 5.3 Joan corre `scripts/db-push.sh testing`, pone los secretos en Fly y despliega `cruce-api-testing`
-- [ ] 5.4 Con "Cruce Test" en el iPhone de Joan y en el de Jesús: los tres avisos en los dos sentidos, el switch apagado, tocar el aviso y cerrar sesión; comprobar el rechazo de un token de otro entorno
+- [ ] 5.4 Con "Cruce Test" en el iPhone de Joan y en el de Jesús: los tres avisos en los dos sentidos, el switch apagado, tocar el aviso, cerrar sesión (también en modo avión, y con dos teléfonos en la misma cuenta) y comprobar el rechazo de un token de otro entorno
 - [ ] 5.5 Revisar `fly logs`: sin conceptos, nombres ni teléfonos
 
 ## 6. Prod y documentación

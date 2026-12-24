@@ -38,6 +38,9 @@ revoke all on function public.stamp_movement_author() from public, anon, authent
 create table public.device_tokens (
   token text primary key check (token ~ '^[0-9a-f]+$' and length(token) between 32 and 400),
   user_id uuid not null references auth.users (id) on delete cascade,
+  -- La sesión con la que se registró. Cerrar sesión en un teléfono la cierra en todos, y los demás no alcanzan a borrarse:
+  -- push_targets solo devuelve los que tienen su sesión abierta. Sin llave foránea, para no atar la limpieza de Supabase.
+  session_id uuid not null,
   -- El identificador de la app (apns-topic): uno por ambiente.
   topic text not null check (topic in ('com.joanrojas.cruce.dev', 'com.joanrojas.cruce.staging', 'com.joanrojas.cruce')),
   created_at timestamptz not null default now(),
@@ -55,8 +58,15 @@ create function public.register_device(p_token text, p_topic text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   v_token text := lower(coalesce(p_token, ''));
+  v_session uuid;
 begin
   perform public.require_session();
+  -- El token de una sesión cerrada sigue sirviendo hasta una hora: aquí ya no.
+  select s.id into v_session from auth.sessions s
+    where s.id::text = auth.jwt() ->> 'session_id' and s.user_id = auth.uid();
+  if v_session is null then
+    raise exception 'Tu sesión se cerró. Vuelve a entrar' using errcode = '28000', hint = 'sessionClosed';
+  end if;
   if v_token !~ '^[0-9a-f]+$'
      or length(v_token) not between 32 and 400
      or p_topic is null
@@ -64,10 +74,11 @@ begin
     raise exception 'Ese teléfono no se puede registrar' using errcode = '22023', hint = 'invalidDevice';
   end if;
 
-  insert into public.device_tokens (token, user_id, topic)
-    values (v_token, auth.uid(), p_topic)
+  insert into public.device_tokens (token, user_id, session_id, topic)
+    values (v_token, auth.uid(), v_session, p_topic)
     on conflict (token) do update
-      set user_id = excluded.user_id, topic = excluded.topic, updated_at = clock_timestamp();
+      set user_id = excluded.user_id, session_id = excluded.session_id, topic = excluded.topic,
+          updated_at = clock_timestamp();
 
   delete from public.device_tokens d
     where d.user_id = auth.uid() and d.token <> v_token
@@ -123,6 +134,8 @@ language sql stable security definer set search_path = '' as $$
       select coalesce(jsonb_agg(jsonb_build_object('token', d.token, 'topic', d.topic)), '[]'::jsonb)
       from public.ledger_members other
       join public.device_tokens d on d.user_id = other.user_id
+      join auth.sessions s on s.id = d.session_id and s.user_id = d.user_id
+        and (s.not_after is null or s.not_after > now())
       left join public.notification_preferences np on np.user_id = other.user_id
       where other.ledger_id = p_ledger and other.user_id <> p_actor and coalesce(np.movements, true)))
   from public.ledger_members me

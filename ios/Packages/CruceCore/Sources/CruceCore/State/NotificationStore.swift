@@ -100,12 +100,20 @@ public final class NotificationStore {
     public func signOut(closing close: () async -> Void) async {
         isSigningOut = true
         defer { isSigningOut = false }
-        registration?.cancel()
-        await registration?.value
+        let pending = registration
         registration = nil
+        pending?.cancel()
         // Primero iOS, que funciona sin red.
         await system.unregister()
-        if let user = session.userID, let token, await unregister(token, for: user) { owner = nil }
+        if let user = session.userID, let token {
+            let devices = devices
+            let isGone = await answer(within: signOutLimit) {
+                // Un registro en camino volvería a guardar el teléfono después de borrarlo.
+                await pending?.value
+                return (try? await devices.unregister(token: token, for: user)) != nil
+            }
+            if isGone { owner = nil }
+        }
         await close()
         forget()
     }
@@ -124,22 +132,20 @@ public final class NotificationStore {
         pendingCruceID = nil
     }
 
-    /// `false` si la base no lo borró a tiempo. Sin red no se queda esperando.
-    private func unregister(_ token: String, for user: UUID) async -> Bool {
-        let request = Task { () -> Bool in
-            do {
-                try await devices.unregister(token: token, for: user)
-                return true
-            } catch {
-                return false
-            }
+    /// Lo que contesta `request`, o `false` si no contesta a tiempo. No la espera aunque ignore la cancelación.
+    private func answer(within limit: Duration, _ request: @escaping () async -> Bool) async -> Bool {
+        let (answers, answer) = AsyncStream<Bool>.makeStream()
+        let asking = Task { answer.yield(await request()) }
+        let waiting = Task {
+            try? await Task.sleep(for: limit)
+            answer.yield(false)
         }
-        let limit = Task {
-            try? await Task.sleep(for: signOutLimit)
-            request.cancel()
+        defer {
+            asking.cancel()
+            waiting.cancel()
         }
-        defer { limit.cancel() }
-        return await request.value
+        for await first in answers { return first }
+        return false
     }
 
     // MARK: - Preferencia
@@ -163,7 +169,8 @@ public final class NotificationStore {
     }
 
     private func loadPreference() async {
-        guard let user = session.userID else { return }
+        // Mientras se guarda un cambio, la base todavía contesta lo de antes.
+        guard let user = session.userID, !isSavingPreference else { return }
         let changes = preferenceChanges
         guard let saved = try? await devices.notifiesMovements(for: user) else { return }
         if session.userID == user, preferenceChanges == changes { notifiesMovements = saved }

@@ -35,9 +35,10 @@ Un trigger `before insert or update` escribe `auth.uid()` siempre, sin importar 
 Alternativa descartada: usar `created_by`. Al eliminar un movimiento ajeno, le avisaría a la persona equivocada.
 
 ### D2. `device_tokens` sin lectura para nadie
-Columnas: `token` (llave primaria), `user_id` → `auth.users` con borrado en cascada, `topic` (el identificador de la app), `created_at` y `updated_at`. RLS activa, sin políticas y sin permisos para `anon` ni `authenticated`.
+Columnas: `token` (llave primaria), `user_id` → `auth.users` con borrado en cascada, `session_id` (la sesión con la que se registró), `topic` (el identificador de la app), `created_at` y `updated_at`. RLS activa, sin políticas y sin permisos para `anon` ni `authenticated`.
 
 - `register_device(p_token, p_topic)`: guarda o reasigna el teléfono a quien tiene la sesión. Valida el formato y que el `topic` sea uno de los tres de Cruce. Se quedan los diez más recientes de cada persona, para que nadie multiplique los envíos.
+- La sesión tiene que existir en `auth.sessions`, al registrar y al avisar: cerrar sesión en un teléfono la cierra en todos (supabase-swift usa el alcance global) y los demás no alcanzan a borrarse.
 - `unregister_device(p_token)`: borra el teléfono solo si es de quien llama.
 
 La llave apunta a `auth.users` y no a `profiles`, porque el perfil de una cuenta borrada se conserva como lápida. Con un token de Claude, la pre-request ya rechaza las dos funciones (403).
@@ -46,7 +47,7 @@ La llave apunta a `auth.users` y no a `profiles`, porque el perfil de una cuenta
 `notification_preferences` (`user_id`, `movements boolean default true`) con RLS para leer y cambiar solo la propia. Sin fila equivale a encendido. No va en `profiles` porque ese perfil lo ve la otra persona. El CP10 puede agregar ahí la frecuencia del recordatorio.
 
 ### D4. El backend pide todo en una función
-`push_targets(p_ledger, p_actor)` devuelve el nombre de quien hizo el cambio, su saldo en el cruce y los teléfonos de la otra persona, ya filtrados por la preferencia. `forget_device(p_token)` borra uno. Solo `service_role` puede ejecutarlas.
+`push_targets(p_ledger, p_actor)` devuelve el nombre de quien hizo el cambio, su saldo en el cruce y los teléfonos de la otra persona, ya filtrados por la preferencia y por la sesión abierta. `forget_device(p_token)` borra uno. Solo `service_role` puede ejecutarlas.
 
 Go las llama por PostgREST con `SUPABASE_SERVICE_ROLE_KEY`, que nunca pasa a `ConsentConfig`. Acepta la llave secreta nueva (`sb_secret_…`, solo en `apikey`) y la JWT anterior.
 
@@ -70,7 +71,7 @@ El `upsert` que reenvía la cola sin conexión llega como `UPDATE` sin cambio en
 - `410`, o `BadDeviceToken` en todos los entornos configurados: se borra el teléfono. Otros errores solo quedan en el log. No hay reintentos.
 
 ### D7. Una llave por entorno, y probar en orden
-Variables: `APNS_TEAM_ID`, `APNS_SANDBOX_KEY_ID` y `APNS_SANDBOX_KEY`, `APNS_PRODUCTION_KEY_ID` y `APNS_PRODUCTION_KEY` (el `.p8` en base64, en una línea). Basta con un entorno. Con los dos, si uno responde `BadDeviceToken` se prueba el otro.
+Variables: `APNS_TEAM_ID`, `APNS_SANDBOX_KEY_ID` y `APNS_SANDBOX_KEY`, `APNS_PRODUCTION_KEY_ID` y `APNS_PRODUCTION_KEY` (el `.p8` en base64, en una línea). Basta con un entorno. Con los dos, si uno falla por cualquier motivo se prueba el otro; el teléfono se olvida solo si ninguno lo reconoce.
 
 - Testing arranca con sandbox; producción se agrega con TestFlight.
 - Prod usa solo producción.
@@ -95,6 +96,7 @@ El aviso usa el sonido del sistema, que respeta el modo silencio. La regla de lo
 - **La `service_role` entra al backend, que también sirve páginas públicas** → solo la recibe el cliente de la base, que solo llama dos funciones; una prueba revisa que no salga en ninguna página ni en el log.
 - **`authenticator` tiene una pre-request** (`oauth_request_guard`) → una prueba confirma que `service_role` puede llamar las funciones por la API, no solo por SQL.
 - **Un aviso puede perderse** si el backend está caído → aceptado; el movimiento está en la app.
+- **Los avisos de un mismo movimiento no llevan orden** → si alguien anota y elimina sin conexión y todo sale a la vez, puede quedar en pantalla "anotó" en vez de "eliminó". Aceptado: la ventana es mínima y la app muestra lo correcto.
 - **Que un token de otro entorno responda `BadDeviceToken`** no lo dice Apple de forma explícita → se comprueba en la tarea 5.4.
 - **Agregar la capacidad antes de la activación rompe la firma** en el iPhone → va en el grupo 5.
 

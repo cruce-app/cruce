@@ -255,6 +255,25 @@ func TestTriesTheOtherEnvironment(t *testing.T) {
 	}
 }
 
+// Una llave revocada o un entorno caído no puede callar a los teléfonos del otro entorno.
+func TestAFailingEnvironmentDoesNotBlockTheOther(t *testing.T) {
+	key, _ := testKey(t)
+	for _, c := range []struct {
+		status int
+		reason string
+	}{{http.StatusForbidden, "InvalidProviderToken"}, {http.StatusServiceUnavailable, "ServiceUnavailable"}} {
+		broken := newFakeApple(t, c.status, c.reason)
+		if err := newClient(t, key, broken, newFakeApple(t, http.StatusOK, "")).Send(context.Background(), phone, message); err != nil {
+			t.Fatalf("%s: debía enviarse por el otro entorno: %v", c.reason, err)
+		}
+		unknown := newFakeApple(t, http.StatusBadRequest, "BadDeviceToken")
+		err := newClient(t, key, broken, unknown).Send(context.Background(), phone, message)
+		if err == nil || errors.Is(err, notify.ErrDeviceGone) || !strings.Contains(err.Error(), c.reason) {
+			t.Fatalf("%s: debía informarse sin olvidar el teléfono: %v", c.reason, err)
+		}
+	}
+}
+
 // La URL lleva el identificador del teléfono: un error de red no puede mostrarla.
 func TestNetworkErrorsHideTheDevice(t *testing.T) {
 	key, _ := testKey(t)
