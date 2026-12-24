@@ -366,6 +366,7 @@ Funciones del CP11 (sin captura en `docs/design/screens/`; se abren en Debug con
 | Ticket personal de quien debe con "CÓMO PAGAR" | `ParcheTicketView` | `parcheTicketPayment` |
 | "Elige tu @usuario" (al entrar, después del nombre) | `ChooseUsernameView` | `chooseUsername` |
 | "¿Borrar tu cuenta?" | `DeleteAccountConfirmation` (en `ProfileView`) | `deleteAccount` |
+| Ajustes con las notificaciones apagadas en el iPhone ("Encenderlas en Ajustes del iPhone") | `SettingsView` | `settingsNotificationsOff` |
 | La otra persona borró su cuenta: "Cuenta borrada" en Tus cruces y en su cruce | `CruceListView`, `HomeView` | `crucesDeleted`, `cruceDeleted` |
 | Un parche con el lugar de una cuenta borrada | `ParcheDetailView` | `parcheDeletedPlace` |
 | Editar un movimiento (ningún teclado abierto al entrar) | `AddMovementView(editing:)` | `editMovement` |

@@ -26,7 +26,7 @@ Los grupos 1 a 4 no necesitan la membresía activa. El 5 y el 6 sí.
 ## 4. App
 
 - [x] 4.1 `UIApplicationDelegate`, `UNUserNotificationCenter` y `SupabaseDeviceDirectory`; conectarlos en `AppStores.live()`, en cerrar sesión y en borrar la cuenta
-- [ ] 4.2 Ajustes: el switch real y la fila para el permiso negado; `-screen settingsNotificationsOff`, su vista previa y su fila en `CLAUDE.md` §5
+- [x] 4.2 Ajustes: el switch real y la fila para el permiso negado; `-screen settingsNotificationsOff`, su vista previa y su fila en `CLAUDE.md` §5
 - [x] 4.3 Compilar `Cruce`, `Cruce Test` y `Cruce Prod`, y probar en el simulador con `xcrun simctl push` que el aviso se ve y abre el cruce correcto con la app cerrada, en segundo plano y abierta
 - [x] 4.4 Recorrido local: anotar, saldar, pagar una parte y eliminar, con el backend enviando a un APNs falso
 

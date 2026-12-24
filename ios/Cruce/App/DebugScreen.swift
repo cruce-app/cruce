@@ -42,6 +42,8 @@
         /// "Cómo te pagan": Tu perfil con la llave de Joan, Saldar cuando Joan le debe a Jesús (con su Nequi), "Para
         /// saldar" de "Santa Marta" y el ticket de Carlos con cómo pagarle a Jesús y a Joan.
         case profilePayment, settlePayment, parchePaymentInfo, parcheTicketPayment
+        /// Ajustes con las notificaciones apagadas en el iPhone.
+        case settingsNotificationsOff
 
         /// Pantalla pedida con el argumento `-screen`, si la hay.
         static var current: DebugScreen? {
@@ -97,6 +99,10 @@
             case .settings:
                 // Ajustes de la cuenta: desde el engrane de "Tus cruces".
                 let stores = AppStores.sample(withAna: true)
+                stores.router.path = [.settings]
+                return stores
+            case .settingsNotificationsOff:
+                let stores = AppStores.sample(withAna: true, pushPermission: .denied)
                 stores.router.path = [.settings]
                 return stores
             case .cruceSettings, .unlink: return stores(path: [.cruceSettings])
