@@ -124,13 +124,26 @@ Se nombran las dos carpetas en vez de `ios/` para no revisar el código que Xcod
 ## Reglas que el código respeta
 
 - **Recibo rosa o verde:** sale de `Member.tikeVariant` (rosa para quien creó la cuenta, verde para quien se unió). Ver `Illustration.balance(_:variant:)`.
-- **Estado:** cada vista lee solo el store que usa (`@Environment(SessionStore.self)`, `LedgerStore`, `Router` o `ParcheStore`); los cuatro entran por `.cruceStores(_:)` en la app, `DebugScreen` y cada `#Preview`.
+- **Estado:** cada vista lee solo el store que usa (`@Environment(SessionStore.self)`, `LedgerStore`, `Router`, `ParcheStore` o `NotificationStore`); los cinco entran por `.cruceStores(_:)` en la app, `DebugScreen` y cada `#Preview`.
 - **Eliminar es borrado suave:** el movimiento se marca con `deletedAt` y deja de contar y de verse.
 - **Dinero:** `Int` en pesos, nunca `Double`. Formato `$30.000` con `Money.format`.
 - **Saldo:** nunca se guarda; se calcula con `BalanceCalculator.net`.
 - **Quién le debe a quién:** siempre con texto, signo y flecha, no solo color.
 
+## Notificaciones
+
+- El permiso se pide al llegar al inicio con un cruce, y el teléfono se registra en cada arranque (`NotificationStore`, `PushDelegate`). Con la app abierta el aviso no se muestra.
+- **Ver un aviso en el simulador**, sin llave de Apple: guarda esto en `aviso.apns`, con el `id` de un cruce tuyo, y corre `xcrun simctl push booted com.joanrojas.cruce.dev aviso.apns` con la app en segundo plano.
+
+  ```json
+  {"aps": {"alert": {"body": "Jesús anotó Mercado Éxito · $100.000"}, "sound": "default"}, "ledger_id": "<id del cruce>"}
+  ```
+
+- Mientras la app no tenga la capacidad Push Notifications, el registro con Apple falla ("no valid aps-environment entitlement") y queda en la consola (categoría `push`); lo demás funciona igual.
+
 ## Pendiente
+
+- Notificaciones: la llave de APNs y la capacidad Push Notifications (necesitan la membresía activa).
 
 - Sign in with Apple (función posterior: requiere la membresía de Apple Developer y su botón oficial `SignInWithAppleButton`).
 - Sin conexión: si se edita el mismo movimiento en los dos iPhone, gana el último cambio que llega a la base.

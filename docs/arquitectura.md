@@ -11,7 +11,7 @@
 
 1. **La app habla directo con Supabase.** Para dos usuarios, Supabase ya da inicio de sesión con Apple, base de datos con permisos por fila y tiempo real. Poner un servidor en medio obligaría a reenviar el tiempo real a mano y complicaría el modo sin conexión.
 2. **La lógica sensible vive en Postgres.** El saldo es una vista (`ledger_balances`); crear y canjear invitaciones son funciones (`create_ledger_with_invite`, `redeem_invite`). Así las reglas valen igual desde la app o desde cualquier otro cliente.
-3. **Go va al lado, no en medio.** Se encarga de lo asíncrono: notificaciones push cuando el otro anota algo, recordatorio mensual para saldar y limpieza de invitaciones. Si luego hace falta más lógica en servidor, ya hay dónde ponerla.
+3. **Go va al lado, no en medio.** Se encarga de lo asíncrono: notificaciones push cuando el otro anota algo y recordatorio mensual para saldar. (La limpieza de invitaciones la hace `pg_cron` en la base.) El webhook de `movements` dice quién hizo el cambio (`updated_by`); el backend responde de inmediato y después le pide a la base los teléfonos de la otra persona (`push_targets`, solo para `service_role`) y le envía el aviso a Apple. Si luego hace falta más lógica en servidor, ya hay dónde ponerla.
 4. **Dinero en enteros.** Pesos como `Int`/`bigint`. El redondeo de repartos es al peso más cercano (.5 hacia arriba), igual en Swift (`Money.share`) y en SQL (`owed_by_other`).
 5. **El saldo nunca se guarda.** Se calcula sumando movimientos. Saldar es un movimiento más (`kind = settlement`, reparto "todo es del otro").
 6. **Eliminar es borrado suave** (`deleted_at`) para poder avisarle al otro y, si hace falta, deshacer.

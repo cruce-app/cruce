@@ -8,7 +8,7 @@ Cada checkpoint se lleva como un cambio de OpenSpec en `openspec/changes/` (ver 
 
 ## Decisiones abiertas (las toma Joan)
 
-- [x] **Membresía de Apple Developer:** ¿se paga ya? La necesitan Sign in with Apple, las notificaciones push (CP9) y TestFlight (CP13). Por ahora no se paga: el CP3 se hizo con inicio de sesión por correo (código de 6 dígitos) y Sign in with Apple queda como función posterior. *30 oct 2026: queda para más adelante (ver "Para más adelante").*
+- [x] **Membresía de Apple Developer:** ¿se paga ya? La necesitan Sign in with Apple, las notificaciones push (CP9) y TestFlight (CP13). Por ahora no se paga: el CP3 se hizo con inicio de sesión por correo (código de 6 dígitos) y Sign in with Apple queda como función posterior. *30 oct 2026: queda para más adelante (ver "Para más adelante"). 24 dic 2026: Joan la pagó (individual); falta que Apple la active.*
 - [x] **Hosting del backend de Go:** *Decidido el 27 oct 2026: **Fly.io**, una máquina pequeña siempre prendida (unos US$2 al mes). Render gratis se duerme a los 15 minutos y perdería los webhooks de Supabase; Railway cuesta US$5 al mes como mínimo.*
 - [x] **Persistencia local para el modo sin conexión:** *Decidido el 27 oct 2026: archivo JSON (`Application Support/Cruce/movimientos.json`), con el mismo patrón que la cola de parches.*
 - [x] **Pago parcial ("Cambiar monto" en Saldar):** ¿se permite pagar menos del total? *Decidido el 27 oct 2026: **sí, de $1 hasta el total**; queda como un pago más y la pantalla dice "Pago anotado". Implementado en el CP11.*
@@ -192,11 +192,14 @@ Diferencias vistas en el recorrido del CP0 (punto de partida, no la lista comple
 **Hecho cuando:** anotar un gasto en la app deja una línea en el log del backend en producción.
 
 ## CP9 · Notificaciones push
-- [ ] Migración nueva: tabla `device_tokens` (user_id, token, created_at) con RLS.
-- [ ] La app pide permiso, registra el token y lo guarda.
-- [ ] El backend firma un JWT ES256 con la llave de APNs (librería estándar `crypto/ecdsa`) y envía por HTTP/2.
-- [ ] Avisar **solo a la otra persona**: "Jesús anotó Mercado Éxito · $100.000", "Joan saldó las cuentas" y "Jesús eliminó Almuerzo".
-- [ ] Respetar el switch "Cuando … anote un gasto" de Ajustes (guardarlo en `profiles` o en una tabla de preferencias).
+*Cambio `notificaciones-push` (24 dic 2026): hecho y probado en local, con un servidor de Apple falso. Falta lo que necesita la membresía activa: la llave de APNs, la capacidad Push Notifications, testing y prod.*
+
+- [x] Migración nueva: tabla `device_tokens` con RLS (nadie la lee con una sesión), `notification_preferences` y `movements.updated_by`.
+- [x] La app pide permiso al tener un cruce, registra el token en cada arranque y lo guarda en la base. El registro real con Apple se prueba con la membresía activa.
+- [x] El backend firma un JWT ES256 con la llave de APNs (librería estándar `crypto/ecdsa`) y envía por HTTP/2.
+- [x] Avisar **solo a la otra persona**: "Jesús anotó Mercado Éxito · $100.000", "Joan saldó las cuentas" y "Jesús eliminó Almuerzo".
+- [x] Respetar el switch "Cuando alguien anote un gasto" de Ajustes (tabla `notification_preferences`).
+- [ ] Con la membresía activa: llave de APNs, capacidad Push Notifications y prueba entre los dos iPhone en "Cruce Test"; después, prod.
 
 **Hecho cuando:** un gasto en el iPhone de Joan genera una notificación en el iPhone de Jesús.
 
