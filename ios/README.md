@@ -144,7 +144,7 @@ Se nombran las dos carpetas en vez de `ios/` para no revisar el código que Xcod
 
 ## Pendiente
 
-- Notificaciones: prod, con una llave de producción.
+- Notificaciones: cerrar sesión en modo avión y dos teléfonos en una cuenta, en iPhones reales.
 
 - Sign in with Apple (función posterior: requiere la membresía de Apple Developer y su botón oficial `SignInWithAppleButton`).
 - Sin conexión: si se edita el mismo movimiento en los dos iPhone, gana el último cambio que llega a la base.

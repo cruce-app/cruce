@@ -10,17 +10,17 @@
 
 - [x] 2.1 Reactivar el proyecto si está pausado y `scripts/db-push.sh prod`
 - [x] 2.2 SMTP, plantilla, código de 6 dígitos y "Confirm email"; entrar en `Cruce Prod` con el código que llega
-- [ ] 2.3 Llave de APNs de producción, `cruce-api-prod` en Fly con sus secretos y el webhook de `movements`
+- [x] 2.3 Llave de APNs de producción, `cruce-api-prod` en Fly con sus secretos y el webhook de `movements`
 
 ## 3. Apple (con Joan)
 
 - [x] 3.1 Archivar con firma, crear la ficha en App Store Connect y subir la versión
-- [ ] 3.2 Invitar a Jesús y crear el grupo interno
+- [x] 3.2 Invitar a Jesús y crear el grupo interno
 
 ## 4. Comprobar
 
-- [ ] 4.1 Los dos instalan desde TestFlight, entran, se vinculan, anotan un gasto y llega el aviso en los dos sentidos
-- [ ] 4.2 `docs/ROADMAP.md` (CP13) y `CLAUDE.md` al día
+- [x] 4.1 Los dos instalan desde TestFlight, entran, se vinculan, anotan un gasto y llega el aviso en los dos sentidos
+- [x] 4.2 `docs/ROADMAP.md` (CP13) y `CLAUDE.md` al día
 
 ## Workflow follow-up
 

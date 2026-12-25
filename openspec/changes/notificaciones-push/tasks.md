@@ -43,7 +43,7 @@ Los grupos 1 a 4 no necesitan la membresía activa. El 5 y el 6 sí.
 
 - [x] 6.1 Documentar las variables, la llave y el recorrido en `backend/README.md`, `supabase/README.md`, `ios/README.md` y `docs/arquitectura.md`
 - [x] 6.2 `CLAUDE.md` y `docs/ROADMAP.md` (membresía y CP9)
-- [ ] 6.3 Repetir 5.1 y 5.3 en prod con una llave de producción, después de la tarea 6.3 de `mcp-cruce`
+- [x] 6.3 Repetir 5.1 y 5.3 en prod con una llave de producción (hecho en el cambio `testflight`, 25 dic 2026)
 
 ## Workflow follow-up
 

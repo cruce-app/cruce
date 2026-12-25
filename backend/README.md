@@ -8,7 +8,7 @@ Este servicio se encarga de lo que Supabase no resuelve solo:
 |---|---|
 | Recibir los Database Webhooks de `movements` | Listo (`POST /webhooks/movements`), desplegado en Fly.io (CP8) |
 | Páginas de OAuth para conectar Claude (`GET /oauth/consent` y `GET /oauth/conexiones`) | Listo en local (cambio `mcp-cruce`); ver "Conectar Claude" |
-| Avisarle a la otra persona con una notificación push (APNs) | Listo en testing (cambio `notificaciones-push`); ver "Notificaciones push" |
+| Avisarle a la otra persona con una notificación push (APNs) | Listo en testing y prod (cambio `notificaciones-push`); ver "Notificaciones push" |
 | Recordatorio mensual para saldar | Pendiente |
 
 Solo usa la librería estándar de Go.
@@ -117,7 +117,7 @@ go test ./...
 Hay una app de Fly por ambiente, todas con la misma máquina:
 - **La máquina:** una `shared-cpu-1x` de 256 MB, siempre prendida, en San José (`sjc`), descrita en `fly.toml`. Cuesta unos US$2 al mes.
 - **El nombre:** se pasa con `-a`. Aquí se usa `cruce-api-testing`; si ese nombre ya está tomado en Fly, usa otro y cámbialo en los comandos.
-- **Prod:** todavía no tiene app. La necesita el MCP de Cruce (cambio `mcp-cruce`): la página de consentimiento de prod vive en `cruce-api-prod` (`https://cruce-api-prod.fly.dev`, que va como Site URL del proyecto de prod). Se crea igual (`fly apps create cruce-api-prod`), con sus secretos (`SUPABASE_URL` y `SUPABASE_ANON_KEY` de prod y su `WEBHOOK_SECRET`) y el webhook de `movements` apuntando a ella.
+- **Prod:** `cruce-api-prod` (`https://cruce-api-prod.fly.dev`), desde el 24 dic 2026, con push de producción y el webhook de `movements`. Para el MCP de Cruce (cambio `mcp-cruce`) le falta `SUPABASE_ANON_KEY`: sin ella las páginas de consentimiento responden 503.
 
 ### Una sola vez
 

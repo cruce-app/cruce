@@ -43,7 +43,7 @@
 
 - [ ] 6.1 Testing: "Confirm email" y "Secure email change" activos (Authentication → Sign In / Providers → Email), claves asimétricas en el panel (y la app de iOS sigue entrando), servidor OAuth con registro automático, Site URL `https://cruce-api-testing.fly.dev`, `scripts/db-push.sh testing`, `scripts/functions-deploy.sh testing` y `fly deploy -a cruce-api-testing` con `SUPABASE_ANON_KEY`. Se verifica con el 401 de la función y con la página de consentimiento abierta
 - [ ] 6.2 Joan y Jesús conectan Cruce en Claude (web o escritorio) contra testing: ven sus cruces, anotan un gasto que aparece en "Cruce Test", ven las pantallas y quitan el acceso
-- [ ] 6.3 Prod: crear `cruce-api-prod` en Fly (secretos y webhook de `movements`), repetir 6.1 contra prod y conectar Claude a la cuenta real
+- [ ] 6.3 Prod: `cruce-api-prod` ya existe en Fly con el webhook de `movements` (cambio `testflight`); falta su `SUPABASE_ANON_KEY`, repetir 6.1 contra prod y conectar Claude a la cuenta real
 
 ## Workflow follow-up
 

@@ -1,5 +1,7 @@
 # Subir Cruce a TestFlight
 
+*Hecho el 25 dic 2026 con la versión 1.0 (1). Para subir otra, ve a "Después".*
+
 La app de prod (`Cruce Prod`, `com.joanrojas.cruce`) para Joan y Jesús, como probadores internos. Los pasos van en orden: primero prod, después Apple. Los secretos los escribe Joan; nunca van al repo ni al chat. Los comandos son para Nushell, desde la raíz del repo.
 
 **Prod es otra base y ya tiene datos reales:** 5 cuentas y 23 movimientos (respaldo del 24 dic 2026). Quien ya tenía cuenta en prod entra con el mismo correo y ve sus cruces. Los de "Cruce Test" no pasan.
