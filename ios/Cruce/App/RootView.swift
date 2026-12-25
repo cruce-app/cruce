@@ -9,6 +9,8 @@ struct RootView: View {
     @Environment(SessionStore.self) private var session
     @Environment(ParcheStore.self) private var parches
     @Environment(Router.self) private var router
+    @Environment(LedgerStore.self) private var ledger
+    @Environment(NotificationStore.self) private var notifications
     /// La entrada "Choque" se ve una vez, al abrir la app (no al volver de segundo plano).
     @State private var showsSplash = Self.startsWithSplash
 
@@ -42,6 +44,14 @@ struct RootView: View {
         }
         .onChange(of: session.phase) { openPendingCode() }
         .onChange(of: session.isReady) { openPendingCode() }
+        // Las notificaciones se ponen al día al arrancar (después de la entrada), al volver a la app y cuando cambian la
+        // sesión o los cruces. Va en su propia tarea: la alerta del permiso desactiva la app y no puede cancelarla.
+        .onChange(of: notificationKey, initial: true) { _, key in
+            if key.isActive { Task { await notifications.sync() } }
+        }
+        .onChange(of: notifications.opensPendingCruce, initial: true) { _, opens in
+            if opens { openNotifiedCruce() }
+        }
         // Un gasto borrado que espera "Deshacer" se envía ya si la app se va a segundo plano (si la cerraran, se
         // perdería: todavía no está en la cola guardada en el teléfono).
         .onChange(of: scenePhase) { _, phase in
@@ -54,6 +64,20 @@ struct RootView: View {
                 await session.refresh()
             }
         }
+    }
+
+    private var notificationKey: NotificationKey {
+        NotificationKey(
+            userID: session.userID, hasOpenCruce: session.phase == .main && !session.openCruces.isEmpty,
+            isActive: scenePhase == .active && session.isReady && !showsSplash)
+    }
+
+    /// Se tocó un aviso: se cierra lo que haya encima del inicio y se abre su cruce.
+    private func openNotifiedCruce() {
+        ledger.lastSaved = nil
+        ledger.lastSettlement = nil
+        session.lastLinked = nil
+        Task { await notifications.openPendingCruce(with: router) }
     }
 
     private func openPendingCode() {
@@ -73,6 +97,13 @@ struct RootView: View {
             }
         }
     }
+}
+
+/// Cuándo poner al día las notificaciones.
+private struct NotificationKey: Equatable {
+    let userID: UUID?
+    let hasOpenCruce: Bool
+    let isActive: Bool
 }
 
 /// Flujo principal con navegación por pila. La raíz es el inicio del cruce cuando hay uno solo y sigue abierto; si no,

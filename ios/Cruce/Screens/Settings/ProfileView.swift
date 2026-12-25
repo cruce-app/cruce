@@ -15,6 +15,7 @@ struct ProfileView: View {
     @State private var paymentKind: PaymentMethod.Kind = .nequi
     @State private var paymentInput = ""
     @State private var failed = false
+    @Environment(NotificationStore.self) private var notifications
     @State private var confirmingDelete: Bool
     @State private var deleteFailed = false
 
@@ -212,6 +213,7 @@ struct ProfileView: View {
         router.popToRoot()
         await ledger.reset()
         await parches.reset()
+        await notifications.accountDeleted()
     }
 
     /// Guarda lo que cambió (nombre, @usuario, color). Con el color nuevo se recargan los parches, donde también cambia.

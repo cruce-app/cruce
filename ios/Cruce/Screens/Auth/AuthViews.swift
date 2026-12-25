@@ -292,6 +292,7 @@ struct InviteView: View {
     @Environment(SessionStore.self) private var session
     @Environment(LedgerStore.self) private var ledger
     @Environment(Router.self) private var router
+    @Environment(NotificationStore.self) private var notifications
     /// El código del cruce pendiente (`create_ledger_with_invite`): pedirlo otra vez devuelve el mismo.
     /// Mientras llega se muestra un marcador con el mismo estilo.
     private var code: String { session.inviteCode ?? "CRZ-····" }
@@ -431,8 +432,10 @@ struct InviteView: View {
         if session.userID != nil {
             Button("Cerrar sesión") {
                 Task {
-                    await ledger.reset()
-                    await session.signOut()
+                    await notifications.signOut {
+                        await ledger.reset()
+                        await session.signOut()
+                    }
                 }
             }
             .buttonStyle(.neoLink)

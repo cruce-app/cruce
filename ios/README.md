@@ -22,7 +22,8 @@ supabase projects api-keys --project-ref pqdjiecynyjnianslikp   # fila anon de t
 
 Pega cada clave en su línea de `Config.xcconfig`. `Release` (prod) se queda con `pega-aqui…` hasta que exista el proyecto de prod: así la app de prod se detiene en vez de usar otro ambiente. La clave anónima es pública por diseño (la protege RLS); nunca pongas la `service_role`. Si falta la configuración, la app compila pero se detiene al arrancar con un mensaje que dice qué falta.
 
-En Xcode: **Signing & Capabilities → Team**, elige tu cuenta y corre en el simulador o en tu iPhone.
+Para instalar en un iPhone, pon tu Team ID en `DEVELOPMENT_TEAM` de `Config.xcconfig` (está en [developer.apple.com/account](https://developer.apple.com/account), en **Membership details**). No elijas el equipo en Xcode: `xcodegen` borra lo que se cambia ahí. Las notificaciones push necesitan la membresía de Apple Developer; el simulador no necesita equipo.
+
 Las pruebas de la lógica y del estado de la app no necesitan Xcode ni simulador (corren también en Linux, en la CI):
 
 ```bash
@@ -43,7 +44,7 @@ Cada ambiente es una configuración de Xcode con su esquema. Elegir el ambiente 
 - El identificador, el nombre, el ícono y el ambiente de cada configuración están en `Cruce/Config/Cruce.xcconfig` (versionado). Las claves de Supabase, en `ios/Config.xcconfig` (ignorado).
 - Staging se compila como Release: sin `DEBUG`, sin `-screen` ni datos de ejemplo. Es la misma app que irá a prod, contra testing.
 - Fuera de prod, Ajustes dice el ambiente junto a la versión: "Cruce 1.0 (1) · testing".
-- Las tres apps se pueden instalar a la vez. **Con la cuenta gratuita de Apple** hay un límite de apps instaladas desde Xcode y de identificadores nuevos por semana. En el iPhone basta con "Cruce Test"; "Cruce Dev" vive en el simulador.
+- Las tres apps se pueden instalar a la vez. En el iPhone basta con "Cruce Test"; "Cruce Dev" vive en el simulador.
 - Desde la terminal: `xcodebuild -project Cruce.xcodeproj -scheme "Cruce Test" -destination 'platform=iOS Simulator,name=iPhone 16' build`.
 
 Los íconos de local y testing (`AppIconDev`, `AppIconTest`) salen del ícono de prod con una franja en tinta. Para regenerarlos, desde `ios/Cruce/Resources/Assets.xcassets`:
@@ -124,13 +125,26 @@ Se nombran las dos carpetas en vez de `ios/` para no revisar el código que Xcod
 ## Reglas que el código respeta
 
 - **Recibo rosa o verde:** sale de `Member.tikeVariant` (rosa para quien creó la cuenta, verde para quien se unió). Ver `Illustration.balance(_:variant:)`.
-- **Estado:** cada vista lee solo el store que usa (`@Environment(SessionStore.self)`, `LedgerStore`, `Router` o `ParcheStore`); los cuatro entran por `.cruceStores(_:)` en la app, `DebugScreen` y cada `#Preview`.
+- **Estado:** cada vista lee solo el store que usa (`@Environment(SessionStore.self)`, `LedgerStore`, `Router`, `ParcheStore` o `NotificationStore`); los cinco entran por `.cruceStores(_:)` en la app, `DebugScreen` y cada `#Preview`.
 - **Eliminar es borrado suave:** el movimiento se marca con `deletedAt` y deja de contar y de verse.
 - **Dinero:** `Int` en pesos, nunca `Double`. Formato `$30.000` con `Money.format`.
 - **Saldo:** nunca se guarda; se calcula con `BalanceCalculator.net`.
 - **Quién le debe a quién:** siempre con texto, signo y flecha, no solo color.
 
+## Notificaciones
+
+- El permiso se pide al llegar al inicio con un cruce, y el teléfono se registra en cada arranque (`NotificationStore`, `PushDelegate`). Con la app abierta el aviso no se muestra.
+- **Ver un aviso en el simulador**, sin llave de Apple: guarda esto en `aviso.apns`, con el `id` de un cruce tuyo, y corre `xcrun simctl push booted com.joanrojas.cruce.dev aviso.apns` con la app en segundo plano.
+
+  ```json
+  {"aps": {"alert": {"body": "Jesús anotó Mercado Éxito · $100.000"}, "sound": "default"}, "ledger_id": "<id del cruce>"}
+  ```
+
+- La capacidad está en `project.yml` (`Cruce.entitlements`, que genera `xcodegen`). Si el registro con Apple falla, queda en la consola (categoría `push`) y lo demás funciona igual.
+
 ## Pendiente
+
+- Notificaciones: prod, con una llave de producción.
 
 - Sign in with Apple (función posterior: requiere la membresía de Apple Developer y su botón oficial `SignInWithAppleButton`).
 - Sin conexión: si se edita el mismo movimiento en los dos iPhone, gana el último cambio que llega a la base.

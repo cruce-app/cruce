@@ -9,6 +9,7 @@
         /// está cerrado (desvinculado). Con `deletedJesus`, Jesús borró su cuenta: el cruce está cerrado y lo ve como
         /// "Cuenta borrada", sin @usuario. Con `partnerPayment`, la otra persona del cruce llenó "Cómo te pagan" (para
         /// ver cómo pagarle en Saldar); el de quien usa la app va en `viewer.paymentMethod`.
+        /// Con `pushPermission: .denied`, las notificaciones están apagadas en el iPhone.
         /// Lo usan la app en Debug, `DebugScreen` y las vistas previas.
         @MainActor
         static func sample(
@@ -22,6 +23,7 @@
             closedJesus: Bool = false,
             deletedJesus: Bool = false,
             partnerPayment: PaymentMethod? = nil,
+            pushPermission: PushPermission = .granted,
             parcheBackend: InMemoryParcheBackend? = nil
         ) -> AppStores {
             let other = viewer.id == MockData.joan.id ? MockData.jesus : MockData.joan
@@ -74,7 +76,12 @@
                 session: session,
                 repository: InMemoryParcheRepository(backend: parcheBackend ?? MockParches.backend(), userID: viewer.id)
             )
-            return AppStores(session: session, ledger: ledger, router: Router(), parches: parches)
+            // Sin red y sin preguntar nada: las capturas y las vistas previas no muestran la alerta de iOS.
+            let notifications = NotificationStore(
+                session: session, system: InMemoryPushSystem(permission: pushPermission),
+                devices: InMemoryDeviceDirectory(), permission: pushPermission)
+            return AppStores(
+                session: session, ledger: ledger, router: Router(), parches: parches, notifications: notifications)
         }
     }
 #endif

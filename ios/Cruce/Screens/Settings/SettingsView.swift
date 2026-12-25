@@ -7,7 +7,8 @@ struct SettingsView: View {
     @Environment(SessionStore.self) private var session
     @Environment(LedgerStore.self) private var ledger
     @Environment(Router.self) private var router
-    @State private var notifyNewExpense = true
+    @Environment(NotificationStore.self) private var notifications
+    @Environment(\.openURL) private var openURL
     @AppStorage(Feedback.soundsKey) private var soundsOn = true
 
     var body: some View {
@@ -38,12 +39,28 @@ struct SettingsView: View {
 
                 SettingsSection("NOTIFICACIONES") {
                     // Es de la cuenta: aplica a todos tus cruces, no a una sola persona.
-                    Toggle(isOn: $notifyNewExpense) {
+                    Toggle(isOn: notifiesMovements) {
                         Text("Cuando alguien anote un gasto").font(.archivo(15, .bold))
                     }
                     .toggleStyle(NeoToggleStyle())
                     .frame(minHeight: 52)
+                    .disabled(notifications.isSavingPreference)
+                    if notifications.preferenceFailed {
+                        ProblemText(problem: .network).padding(.bottom, 12)
+                    }
                     SettingsDivider()
+                    if notifications.permission == .denied {
+                        // iOS no deja volver a preguntar: solo se encienden desde los Ajustes del iPhone.
+                        Text("Las notificaciones de Cruce están apagadas en tu iPhone.")
+                            .textStyle(.secondary)
+                            .foregroundStyle(CruceColor.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, 12)
+                        SettingsActionRow("Encenderlas en Ajustes del iPhone", systemImage: "bell.badge") {
+                            if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                        }
+                        SettingsDivider()
+                    }
                     SettingsRow {
                         Text("Recordarme saldar").font(.archivo(15, .bold))
                         Spacer()
@@ -74,8 +91,10 @@ struct SettingsView: View {
                         router.popToRoot()
                         // También se borra lo guardado en el teléfono, para que quien entre después no lo vea.
                         Task {
-                            await ledger.reset()
-                            await session.signOut()
+                            await notifications.signOut {
+                                await ledger.reset()
+                                await session.signOut()
+                            }
                         }
                     }
                 }
@@ -92,6 +111,12 @@ struct SettingsView: View {
         }
         .scrollIndicators(.hidden)
         .screenBackground()
+    }
+
+    private var notifiesMovements: Binding<Bool> {
+        Binding(
+            get: { notifications.notifiesMovements },
+            set: { isOn in Task { await notifications.setNotifiesMovements(isOn) } })
     }
 
     /// "Cruce 1.0 (1) · testing": fuera de prod dice el ambiente (CRUCE_ENVIRONMENT en el Info.plist).
@@ -111,5 +136,12 @@ struct SettingsView: View {
             SettingsView().toolbar(.hidden, for: .navigationBar)
         }
         .cruceStores(.sample(withAna: true))
+    }
+
+    #Preview("Notificaciones apagadas") {
+        NavigationStack {
+            SettingsView().toolbar(.hidden, for: .navigationBar)
+        }
+        .cruceStores(.sample(withAna: true, pushPermission: .denied))
     }
 #endif

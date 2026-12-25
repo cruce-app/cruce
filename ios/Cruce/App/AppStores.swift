@@ -8,6 +8,7 @@ struct AppStores {
     let ledger: LedgerStore
     let router: Router
     let parches: ParcheStore
+    let notifications: NotificationStore
     /// Solo en el arranque real; los datos de ejemplo no escuchan la red.
     var network: NetworkMonitor?
 
@@ -48,7 +49,11 @@ struct AppStores {
         // Al volver la red se envía lo pendiente y se recarga.
         let network = NetworkMonitor()
         network.start(updating: ledger)
-        return AppStores(session: session, ledger: ledger, router: Router(), parches: parches, network: network)
+        let notifications = NotificationStore(
+            session: session, system: SystemPush(), devices: SupabaseDeviceDirectory(client: client))
+        return AppStores(
+            session: session, ledger: ledger, router: Router(), parches: parches, notifications: notifications,
+            network: network)
     }
 }
 
@@ -60,5 +65,6 @@ extension View {
             .environment(stores.ledger)
             .environment(stores.router)
             .environment(stores.parches)
+            .environment(stores.notifications)
     }
 }
