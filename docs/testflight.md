@@ -2,9 +2,11 @@
 
 La app de prod (`Cruce Prod`, `com.joanrojas.cruce`) para Joan y Jesús, como probadores internos. Los pasos van en orden: primero prod, después Apple. Los secretos los escribe Joan; nunca van al repo ni al chat. Los comandos son para Nushell, desde la raíz del repo.
 
-**Prod es otra base.** Los cruces de "Cruce Test" no pasan: cada quien crea su cuenta y se vuelven a vincular.
+**Prod es otra base y ya tiene datos reales:** 5 cuentas y 23 movimientos (respaldo del 24 dic 2026). Quien ya tenía cuenta en prod entra con el mismo correo y ve sus cruces. Los de "Cruce Test" no pasan.
 
 ## 1. La base
+
+*Hecho el 24 dic 2026.*
 
 1. En el panel de Supabase, abre el proyecto de prod (`xykjqysqfgsfqgslieds`). Si está pausado (el plan gratis pausa tras una semana sin uso), reactívalo con **Restore** y espera unos minutos.
 2. Sube las migraciones. El script pide escribir `prod` y respalda antes:
@@ -23,7 +25,7 @@ En el panel de prod, **Authentication** (detalle en [supabase/README.md](../supa
 - **Plantilla** `codigo.html` en "Magic link or OTP" y en "Confirm signup".
 - **Email OTP Length** en 6, y **Confirm email** y **Secure email change** activos.
 
-**Para probarlo** antes de subir nada: en Xcode, esquema **Cruce Prod**, ▶ en el iPhone, y entra con tu correo. Tiene que llegar un código de 6 dígitos.
+Ya funcionó antes: hubo sesiones nuevas en prod hasta el 2 dic 2026. **Para probarlo** antes de subir nada: en Xcode, esquema **Cruce Prod**, ▶ en el iPhone, y entra con tu correo de prod (si ya estás adentro, cierra la sesión y vuelve a entrar). Tiene que llegar un código de 6 dígitos.
 
 ## 3. Las notificaciones
 
@@ -71,7 +73,7 @@ Sin esta sección la app funciona igual, pero no llegan avisos. Una app instalad
 2. **TestFlight → Internal Testing → +:** crea el grupo "Cruce", agrega a Joan y a Jesús y elige la versión.
 3. Cada quien instala **TestFlight** en el iPhone y acepta la invitación.
 
-**Comprobar:** los dos entran, se vinculan con un código `CRZ-`, anotan un gasto y llega el aviso.
+**Comprobar:** los dos entran, ven su cruce (o se vinculan con un código `CRZ-`), anotan un gasto y llega el aviso.
 
 ## Después
 

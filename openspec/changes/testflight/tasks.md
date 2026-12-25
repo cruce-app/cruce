@@ -8,7 +8,7 @@
 
 ## 2. Prod (con Joan)
 
-- [ ] 2.1 Reactivar el proyecto si está pausado y `scripts/db-push.sh prod`
+- [x] 2.1 Reactivar el proyecto si está pausado y `scripts/db-push.sh prod`
 - [ ] 2.2 SMTP, plantilla, código de 6 dígitos y "Confirm email"; entrar en `Cruce Prod` con el código que llega
 - [ ] 2.3 Llave de APNs de producción, `cruce-api-prod` en Fly con sus secretos y el webhook de `movements`
 
