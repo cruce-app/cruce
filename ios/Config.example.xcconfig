@@ -1,4 +1,4 @@
-// Configuración de Supabase para la app. Copia este archivo como `Config.xcconfig` (ignorado por git)
+// Configuración de Supabase y de la firma para la app. Copia este archivo como `Config.xcconfig` (ignorado por git)
 // y llena las claves:  cp Config.example.xcconfig Config.xcconfig
 //
 // Un ambiente por configuración de Xcode (esquema entre paréntesis):
@@ -21,3 +21,7 @@ SUPABASE_ANON_KEY[config=Staging] = pega-aqui-la-clave-anonima-de-testing
 
 SUPABASE_URL[config=Release] = https:/$()/xykjqysqfgsfqgslieds.supabase.co
 SUPABASE_ANON_KEY[config=Release] = pega-aqui-la-clave-anonima-de-prod
+
+// Tu Team ID de Apple Developer (10 caracteres): developer.apple.com/account → Membership details.
+// Hace falta para instalar en un iPhone; el simulador no lo necesita.
+DEVELOPMENT_TEAM = pega-aqui-tu-team-id

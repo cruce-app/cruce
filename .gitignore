@@ -5,6 +5,7 @@
 ios/*.xcodeproj
 ios/*.xcworkspace
 ios/Cruce/Info.plist
+ios/Cruce/Cruce.entitlements
 xcuserdata/
 DerivedData/
 *.xcuserstate

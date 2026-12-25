@@ -22,7 +22,8 @@ supabase projects api-keys --project-ref pqdjiecynyjnianslikp   # fila anon de t
 
 Pega cada clave en su línea de `Config.xcconfig`. `Release` (prod) se queda con `pega-aqui…` hasta que exista el proyecto de prod: así la app de prod se detiene en vez de usar otro ambiente. La clave anónima es pública por diseño (la protege RLS); nunca pongas la `service_role`. Si falta la configuración, la app compila pero se detiene al arrancar con un mensaje que dice qué falta.
 
-En Xcode: **Signing & Capabilities → Team**, elige tu cuenta y corre en el simulador o en tu iPhone.
+Para instalar en un iPhone, pon tu Team ID en `DEVELOPMENT_TEAM` de `Config.xcconfig` (está en [developer.apple.com/account](https://developer.apple.com/account), en **Membership details**). No elijas el equipo en Xcode: `xcodegen` borra lo que se cambia ahí. Las notificaciones push necesitan la membresía de Apple Developer; el simulador no necesita equipo.
+
 Las pruebas de la lógica y del estado de la app no necesitan Xcode ni simulador (corren también en Linux, en la CI):
 
 ```bash
@@ -143,7 +144,7 @@ Se nombran las dos carpetas en vez de `ios/` para no revisar el código que Xcod
 
 ## Pendiente
 
-- Notificaciones: la llave de APNs y la capacidad Push Notifications (necesitan la membresía activa).
+- Notificaciones: la llave de APNs y la prueba en iPhones reales.
 
 - Sign in with Apple (función posterior: requiere la membresía de Apple Developer y su botón oficial `SignInWithAppleButton`).
 - Sin conexión: si se edita el mismo movimiento en los dos iPhone, gana el último cambio que llega a la base.

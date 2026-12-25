@@ -192,14 +192,14 @@ Diferencias vistas en el recorrido del CP0 (punto de partida, no la lista comple
 **Hecho cuando:** anotar un gasto en la app deja una línea en el log del backend en producción.
 
 ## CP9 · Notificaciones push
-*Cambio `notificaciones-push` (24 dic 2026): hecho y probado en local, con un servidor de Apple falso. Falta lo que necesita la membresía activa: la llave de APNs, la capacidad Push Notifications, testing y prod.*
+*Cambio `notificaciones-push` (24 dic 2026): hecho y probado en local, con un servidor de Apple falso. Apple activó la membresía ese mismo día y la capacidad Push Notifications ya está en el proyecto. Falta la llave de APNs, testing y prod.*
 
 - [x] Migración nueva: tabla `device_tokens` con RLS (nadie la lee con una sesión), `notification_preferences` y `movements.updated_by`.
 - [x] La app pide permiso al tener un cruce, registra el token en cada arranque y lo guarda en la base. El registro real con Apple se prueba con la membresía activa.
 - [x] El backend firma un JWT ES256 con la llave de APNs (librería estándar `crypto/ecdsa`) y envía por HTTP/2.
 - [x] Avisar **solo a la otra persona**: "Jesús anotó Mercado Éxito · $100.000", "Joan saldó las cuentas" y "Jesús eliminó Almuerzo".
 - [x] Respetar el switch "Cuando alguien anote un gasto" de Ajustes (tabla `notification_preferences`).
-- [ ] Con la membresía activa: llave de APNs, capacidad Push Notifications y prueba entre los dos iPhone en "Cruce Test"; después, prod.
+- [ ] Llave de APNs y prueba entre los dos iPhone en "Cruce Test"; después, prod.
 
 **Hecho cuando:** un gasto en el iPhone de Joan genera una notificación en el iPhone de Jesús.
 

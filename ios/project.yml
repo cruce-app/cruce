@@ -21,8 +21,7 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
-    # Pon aquí tu Team ID de Apple (Xcode > Settings > Accounts) o elígelo en Signing & Capabilities.
-    DEVELOPMENT_TEAM: ""
+    # El equipo que firma (DEVELOPMENT_TEAM) está en ios/Config.xcconfig: así xcodegen no lo borra.
     CODE_SIGN_STYLE: Automatic
 
 packages:
@@ -79,6 +78,12 @@ targets:
           - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER).codigo
             CFBundleURLSchemes:
               - $(APP_URL_SCHEME)
+    # Notificaciones push. "development" es el entorno sandbox de Apple, el de las apps instaladas desde Xcode; con la
+    # firma automática, Xcode pone "production" al exportar para TestFlight o la App Store.
+    entitlements:
+      path: Cruce/Cruce.entitlements
+      properties:
+        aps-environment: development
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1"
