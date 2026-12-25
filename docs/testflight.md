@@ -62,8 +62,10 @@ Sin esta sección la app funciona igual, pero no llegan avisos. Una app instalad
 
 ## 4. La app en Apple
 
+**Con el Xcode de la App Store, no con una beta** (`Xcode-beta.app`): App Store Connect rechaza la subida con "Unsupported SDK or Xcode version" si la beta quedó vieja. Pasó el 24 dic 2026 con Xcode 27.0 beta (27A5194q); la versión publicada era la 27.3.
+
 1. **Archivar:** en Xcode, esquema **Cruce Prod**, destino **Any iOS Device (arm64)**, **Product → Archive**. La primera vez, Xcode registra `com.joanrojas.cruce` en la cuenta.
-2. **La ficha:** en [App Store Connect](https://appstoreconnect.apple.com/apps) → **+** → **New App**: iOS, idioma español, bundle ID `com.joanrojas.cruce`, SKU `cruce-ios`. El nombre tiene que estar libre en la App Store; en el iPhone la app se sigue llamando "Cruce".
+2. **La ficha:** en [App Store Connect](https://appstoreconnect.apple.com/apps) → **+** → **New App**: iOS, idioma español, bundle ID `com.joanrojas.cruce`, SKU `cruce-ios`. "Cruce" ya estaba en uso, así que la ficha se llama "Cruce: cuentas claras" (creada el 24 dic 2026); en el iPhone la app se sigue llamando "Cruce".
 3. **Subir:** en el Organizer de Xcode, el archivo recién creado → **Distribute App** → **App Store Connect**. La firma automática cambia las notificaciones a producción.
 4. **Esperar** a que Apple la procese: aparece en la pestaña **TestFlight**. No debe pedir el cifrado (`ITSAppUsesNonExemptEncryption`).
 
