@@ -44,7 +44,7 @@ Cada ambiente es una configuración de Xcode con su esquema. Elegir el ambiente 
 - El identificador, el nombre, el ícono y el ambiente de cada configuración están en `Cruce/Config/Cruce.xcconfig` (versionado). Las claves de Supabase, en `ios/Config.xcconfig` (ignorado).
 - Staging se compila como Release: sin `DEBUG`, sin `-screen` ni datos de ejemplo. Es la misma app que irá a prod, contra testing.
 - Fuera de prod, Ajustes dice el ambiente junto a la versión: "Cruce 1.0 (1) · testing".
-- Las tres apps se pueden instalar a la vez. **Con la cuenta gratuita de Apple** hay un límite de apps instaladas desde Xcode y de identificadores nuevos por semana. En el iPhone basta con "Cruce Test"; "Cruce Dev" vive en el simulador.
+- Las tres apps se pueden instalar a la vez. En el iPhone basta con "Cruce Test"; "Cruce Dev" vive en el simulador.
 - Desde la terminal: `xcodebuild -project Cruce.xcodeproj -scheme "Cruce Test" -destination 'platform=iOS Simulator,name=iPhone 16' build`.
 
 Los íconos de local y testing (`AppIconDev`, `AppIconTest`) salen del ícono de prod con una franja en tinta. Para regenerarlos, desde `ios/Cruce/Resources/Assets.xcassets`:
@@ -140,11 +140,11 @@ Se nombran las dos carpetas en vez de `ios/` para no revisar el código que Xcod
   {"aps": {"alert": {"body": "Jesús anotó Mercado Éxito · $100.000"}, "sound": "default"}, "ledger_id": "<id del cruce>"}
   ```
 
-- Mientras la app no tenga la capacidad Push Notifications, el registro con Apple falla ("no valid aps-environment entitlement") y queda en la consola (categoría `push`); lo demás funciona igual.
+- La capacidad está en `project.yml` (`Cruce.entitlements`, que genera `xcodegen`). Si el registro con Apple falla, queda en la consola (categoría `push`) y lo demás funciona igual.
 
 ## Pendiente
 
-- Notificaciones: la llave de APNs y la prueba en iPhones reales.
+- Notificaciones: prod, con una llave de producción.
 
 - Sign in with Apple (función posterior: requiere la membresía de Apple Developer y su botón oficial `SignInWithAppleButton`).
 - Sin conexión: si se edita el mismo movimiento en los dos iPhone, gana el último cambio que llega a la base.

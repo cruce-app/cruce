@@ -37,7 +37,7 @@
 2. Agregar `supabase-swift` a la app y crear `SupabaseLedgerRepository` con la misma interfaz que `InMemoryLedgerRepository`.
 3. Cola local para movimientos pendientes cuando no hay conexión.
 4. Desplegar el backend y conectar el Database Webhook.
-5. Notificaciones push con APNs (requiere la membresía de Apple Developer).
+5. Notificaciones push con APNs (una llave por entorno de Apple: sandbox y producción).
 
 ## Cuentas borradas (30 oct 2026)
 

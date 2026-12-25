@@ -8,7 +8,7 @@ Este servicio se encarga de lo que Supabase no resuelve solo:
 |---|---|
 | Recibir los Database Webhooks de `movements` | Listo (`POST /webhooks/movements`), desplegado en Fly.io (CP8) |
 | Páginas de OAuth para conectar Claude (`GET /oauth/consent` y `GET /oauth/conexiones`) | Listo en local (cambio `mcp-cruce`); ver "Conectar Claude" |
-| Avisarle a la otra persona con una notificación push (APNs) | Listo en local (cambio `notificaciones-push`); ver "Notificaciones push" |
+| Avisarle a la otra persona con una notificación push (APNs) | Listo en testing (cambio `notificaciones-push`); ver "Notificaciones push" |
 | Recordatorio mensual para saldar | Pendiente |
 
 Solo usa la librería estándar de Go.
@@ -72,6 +72,14 @@ Editar un movimiento no avisa. No hay reintentos: el movimiento siempre se ve al
 - `APNS_…_KEY` es el archivo `.p8` en base64, en una sola línea (`base64 -i AuthKey_XXXXXXXXXX.p8`).
 - Basta con un entorno. Con los dos, cada teléfono se prueba en sandbox y después en producción.
 - El `.p8` se descarga una sola vez. Nunca va al repo ni al chat.
+
+**La llave** la crea Joan en developer.apple.com → Certificates, Identifiers & Profiles → **Keys** → **+**, con Apple Push Notifications service (APNs), el entorno (Sandbox para testing) y **Team Scoped**. Para ponerla en Fly desde Nushell, sin que quede en el historial (la llave de Supabase se pega cuando la pide):
+
+```nu
+["APNS_TEAM_ID=<Team ID>" "APNS_SANDBOX_KEY_ID=<Key ID>" $"APNS_SANDBOX_KEY=(open --raw <ruta del .p8> | encode base64)" $"SUPABASE_SERVICE_ROLE_KEY=(input --suppress-output 'Llave secreta de Supabase: ')"] | str join "\n" | fly secrets import --stage -a cruce-api-testing
+```
+
+`--stage` los guarda sin reiniciar; se activan con el siguiente `fly deploy`. Al arrancar, el log dice `notificaciones push activas` con el entorno.
 
 ## Conectar Claude: páginas de OAuth
 

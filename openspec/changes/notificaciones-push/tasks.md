@@ -35,13 +35,14 @@ Los grupos 1 a 4 no necesitan la membresía activa. El 5 y el 6 sí.
 - [x] 5.1 Joan crea la llave de APNs para sandbox y guarda el `.p8` fuera del repo
 - [x] 5.2 Agregar la capacidad Push Notifications en `project.yml` y el Team ID en `ios/Config.xcconfig`, para que `xcodegen` no lo borre; compilar en el iPhone
 - [x] 5.3 Joan corre `scripts/db-push.sh testing`, pone los secretos en Fly y despliega `cruce-api-testing`
-- [ ] 5.4 Con "Cruce Test" en el iPhone de Joan y en el de Jesús: los tres avisos en los dos sentidos, el switch apagado, tocar el aviso, cerrar sesión (también en modo avión, y con dos teléfonos en la misma cuenta) y comprobar el rechazo de un token de otro entorno
-- [ ] 5.5 Revisar `fly logs`: sin conceptos, nombres ni teléfonos
+- [x] 5.4 Con "Cruce Test" en el iPhone de Joan y en el de Jesús: los tres avisos, el switch apagado, tocar el aviso y cerrar sesión
+- [ ] 5.4b En iPhones reales: cerrar sesión en modo avión, dos teléfonos en la misma cuenta y el rechazo de un token de otro entorno
+- [x] 5.5 Revisar `fly logs`: sin conceptos, nombres ni teléfonos
 
 ## 6. Prod y documentación
 
-- [ ] 6.1 Documentar las variables, la llave y el recorrido en `backend/README.md`, `supabase/README.md`, `ios/README.md` y `docs/arquitectura.md`
-- [ ] 6.2 `CLAUDE.md` y `docs/ROADMAP.md` (membresía y CP9)
+- [x] 6.1 Documentar las variables, la llave y el recorrido en `backend/README.md`, `supabase/README.md`, `ios/README.md` y `docs/arquitectura.md`
+- [x] 6.2 `CLAUDE.md` y `docs/ROADMAP.md` (membresía y CP9)
 - [ ] 6.3 Repetir 5.1 y 5.3 en prod con una llave de producción, después de la tarea 6.3 de `mcp-cruce`
 
 ## Workflow follow-up

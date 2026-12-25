@@ -28,7 +28,7 @@ Cada checkpoint se lleva como un cambio de OpenSpec en `openspec/changes/` (ver 
 Joan los deja para cuando la app se abra a más personas:
 
 - [ ] **Correo de prod con dominio propio:** hoy el código sale de Gmail (unos 500 al día, puede caer en spam); para el público hace falta un proveedor transaccional.
-- [ ] **Membresía de Apple Developer:** TestFlight, App Store, notificaciones push, Sign in with Apple y enlaces universales.
+- [x] **Membresía de Apple Developer** (activa desde el 24 dic 2026)**:** TestFlight, App Store, notificaciones push, Sign in with Apple y enlaces universales.
 - [ ] **Política de privacidad:** la pide la App Store.
 - [ ] **Otras monedas e idiomas:** hoy solo pesos colombianos y español de Colombia.
 
@@ -192,14 +192,16 @@ Diferencias vistas en el recorrido del CP0 (punto de partida, no la lista comple
 **Hecho cuando:** anotar un gasto en la app deja una línea en el log del backend en producción.
 
 ## CP9 · Notificaciones push
-*Cambio `notificaciones-push` (24 dic 2026): hecho y probado en local, con un servidor de Apple falso. Apple activó la membresía ese mismo día y la capacidad Push Notifications ya está en el proyecto. Falta la llave de APNs, testing y prod.*
+*Cambio `notificaciones-push` (24 dic 2026): hecho y probado en local, con un servidor de Apple falso. Apple activó la membresía ese mismo día y los avisos llegan en testing entre el iPhone de Joan y el de Jesús. Falta prod.*
 
 - [x] Migración nueva: tabla `device_tokens` con RLS (nadie la lee con una sesión), `notification_preferences` y `movements.updated_by`.
 - [x] La app pide permiso al tener un cruce, registra el token en cada arranque y lo guarda en la base. El registro real con Apple se prueba con la membresía activa.
 - [x] El backend firma un JWT ES256 con la llave de APNs (librería estándar `crypto/ecdsa`) y envía por HTTP/2.
 - [x] Avisar **solo a la otra persona**: "Jesús anotó Mercado Éxito · $100.000", "Joan saldó las cuentas" y "Jesús eliminó Almuerzo".
 - [x] Respetar el switch "Cuando alguien anote un gasto" de Ajustes (tabla `notification_preferences`).
-- [ ] Llave de APNs y prueba entre los dos iPhone en "Cruce Test"; después, prod.
+- [x] Llave de APNs (sandbox) y avisos entre los dos iPhone en "Cruce Test" (24 dic 2026).
+- [ ] Cerrar sesión en modo avión y dos teléfonos en la misma cuenta, en iPhones reales.
+- [ ] Prod, con una llave de producción.
 
 **Hecho cuando:** un gasto en el iPhone de Joan genera una notificación en el iPhone de Jesús.
 

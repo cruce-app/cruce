@@ -21,7 +21,7 @@ Las specs están en `openspec/changes/notificaciones-push/specs/` y las decision
 | T3 CruceCore (3.1–3.3) | S2 | en línea | hecho |
 | T4 app (4.1–4.4) | S1–S3 | en línea | hecho |
 | T5 verificador independiente (Riesgo: ítem 2, permisos y secretos) | S1–S4 | delegado | hecho |
-| T6 nube y iPhone (grupos 5 y 6) | S1–S5 | Joan | en curso: 5.4 |
+| T6 nube y iPhone (grupos 5 y 6) | S1–S5 | Joan | falta 5.4b y 6.3 |
 
 Ruta: en línea, porque cada unidad depende de la anterior.
 
@@ -38,5 +38,6 @@ Ruta: en línea, porque cada unidad depende de la anterior.
 - **L9 (24 dic 2026):** 5.2 hecha. Joan compiló e instaló "Cruce Test" en su iPhone; el binario lleva `aps-environment = development`, el equipo de pago y un perfil que vence el 25 dic 2027.
 - **L10 (24 dic 2026):** 5.1 y 5.3 hechas por Joan: llave de sandbox (Team Scoped), la migración en testing, los secretos en Fly y `cruce-api-testing` desplegado. El log de arranque dice `notificaciones push activas` con `entorno: sandbox` y `/healthz` responde. Todavía no se ha enviado ningún aviso real.
 - **L11 (24 dic 2026), Joan:** "Sí, me llegó el aviso, ya llegan notificaciones". Primeros avisos reales en testing: tres gastos y un pago, de las dos cuentas; Apple aceptó los cuatro (`aviso enviado`, `enviados` 1 de 1) en menos de 1 s, también los dos que llegaron juntos. El log no lleva conceptos, nombres ni teléfonos. Falta de 5.4: eliminar, switch apagado, tocar el aviso, cerrar sesión (también en modo avión y con dos teléfonos en la misma cuenta) y el token de otro entorno.
+- **L12 (24 dic 2026), Joan:** "Sí, los dos gastos aparecen en mi app, tranqui confirmamos que funciona perfecto". 5.4 se cierra con su confirmación. El aviso de eliminar se ve en el log. Los dos gastos del switch apagado y de la sesión cerrada no se vieron en `fly logs` mientras se miraba (hasta las 22:33): esas dos pruebas quedan por lo que vio Joan, además de las de local con sesiones reales. 5.5: ninguna línea lleva conceptos, nombres ni teléfonos. 6.1 y 6.2 al día.
 
-Riesgo: ítem 2 (permisos y secretos). Siguiente: 5.4 (los dos iPhone) y 5.5 (`fly logs`).
+Riesgo: ítem 2 (permisos y secretos). Siguiente: 5.4b y prod (6.3).
