@@ -232,9 +232,11 @@ Diferencias vistas en el recorrido del CP0 (punto de partida, no la lista comple
 **Hecho cuando:** cada PR corre las pruebas automáticamente y VoiceOver lee bien todo el flujo.
 
 ## CP13 · TestFlight
-- [ ] Bundle ID definitivo, equipo y firma de distribución.
-- [ ] `PrivacyInfo.xcprivacy` y textos de permisos (notificaciones).
-- [ ] Ícono final y pantalla de arranque.
+*Cambio `testflight` (24 dic 2026), solo con probadores internos. Pasos en [`testflight.md`](testflight.md).*
+- [ ] Bundle ID definitivo (`com.joanrojas.cruce`), equipo y firma de distribución.
+- [x] `PrivacyInfo.xcprivacy` y declaración de cifrado. El permiso de notificaciones no lleva un texto propio en iOS.
+- [x] Ícono final y pantalla de arranque.
+- [ ] Prod: migraciones, correo, llave de APNs de producción, `cruce-api-prod` y webhook.
 - [ ] Subir el build a App Store Connect e invitar a Jesús como probador.
 - [ ] Enlace universal (`https://…/codigo/<CÓDIGO>`) para los códigos, con un dominio propio y el archivo `apple-app-site-association`; hoy se usa el esquema propio `cruce://codigo/…` (D5 de `correcciones-diseno`).
 

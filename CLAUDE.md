@@ -122,6 +122,7 @@ cruce/
 │   ├── ROADMAP.md            Checkpoints, se toman uno a uno
 │   ├── arquitectura.md       Decisiones de arquitectura
 │   ├── diseno.md             Tokens e ilustraciones
+│   ├── testflight.md         Pasos para prod y TestFlight (cambio `testflight`, CP13)
 │   ├── accesibilidad.md      Recorrido con VoiceOver para probar en el teléfono y lo que se corrigió
 │   └── design/screens/       Capturas PNG de las 20 pantallas y la guía (referencia visual)
 ├── ios/
