@@ -67,6 +67,9 @@ targets:
         SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
         # local, testing o prod; Ajustes lo muestra junto a la versión fuera de prod.
         CRUCE_ENVIRONMENT: $(APP_ENVIRONMENT)
+        # La app solo usa el cifrado del sistema (HTTPS y llavero), que está exento: así App Store Connect no lo pregunta
+        # en cada subida.
+        ITSAppUsesNonExemptEncryption: false
         # Debug habla con Supabase local por http (127.0.0.1).
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
