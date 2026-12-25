@@ -14,7 +14,7 @@
 
 ## 3. Apple (con Joan)
 
-- [ ] 3.1 Archivar con firma, crear la ficha en App Store Connect y subir la versión
+- [x] 3.1 Archivar con firma, crear la ficha en App Store Connect y subir la versión
 - [ ] 3.2 Invitar a Jesús y crear el grupo interno
 
 ## 4. Comprobar
