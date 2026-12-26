@@ -104,7 +104,9 @@ scripts/mcp-local.sh                                                      # reco
 
 - Si cambias el esquema de la base, regenera los tipos: `supabase gen types typescript --local > supabase/functions/mcp/database.types.ts`.
 - El runtime local a veces no toma un cambio de la función de inmediato; `docker restart supabase_edge_runtime_cruce` lo fuerza.
-- Para desplegarla en la nube: `scripts/functions-deploy.sh testing` (o `prod`, que pide confirmación). Antes, en el panel de ese proyecto: claves de firma asimétricas (JWT Keys), el servidor OAuth con registro automático (Authentication → OAuth Server) y el Site URL del backend de ese ambiente (`https://cruce-api-testing.fly.dev`).
+- Para desplegarla en la nube: `scripts/functions-deploy.sh testing` (o `prod`, que pide confirmación). Antes, en el panel de ese proyecto: claves de firma asimétricas (JWT Keys), el servidor OAuth con registro automático (Authentication → OAuth Server) y el Site URL del backend de ese ambiente (`https://cruce-api-testing.fly.dev` o `https://cruce-api-prod.fly.dev`), con `/oauth/consent` y `/oauth/conexiones` en Redirect URLs. Testing y prod ya están así.
+- Al pasar a claves asimétricas, la HS256 queda como "Previous". No la revoques: la clave anónima de la app está firmada con ella.
+- Para conectar Claude: Settings → Connectors → Add custom connector, con la URL `https://<proyecto>.supabase.co/functions/v1/mcp`.
 
 ## Pruebas
 
