@@ -7,7 +7,7 @@ Este servicio se encarga de lo que Supabase no resuelve solo:
 | Tarea | Estado |
 |---|---|
 | Recibir los Database Webhooks de `movements` | Listo (`POST /webhooks/movements`), desplegado en Fly.io (CP8) |
-| Páginas de OAuth para conectar Claude (`GET /oauth/consent` y `GET /oauth/conexiones`) | Listo en local (cambio `mcp-cruce`); ver "Conectar Claude" |
+| Páginas de OAuth para conectar Claude (`GET /oauth/consent` y `GET /oauth/conexiones`) | En testing y en prod (cambio `mcp-cruce`); ver "Conectar Claude" |
 | Avisarle a la otra persona con una notificación push (APNs) | Listo en testing y prod (cambio `notificaciones-push`); ver "Notificaciones push" |
 | Recordatorio mensual para saldar | Pendiente |
 
@@ -117,7 +117,7 @@ go test ./...
 Hay una app de Fly por ambiente, todas con la misma máquina:
 - **La máquina:** una `shared-cpu-1x` de 256 MB, siempre prendida, en San José (`sjc`), descrita en `fly.toml`. Cuesta unos US$2 al mes.
 - **El nombre:** se pasa con `-a`. Aquí se usa `cruce-api-testing`; si ese nombre ya está tomado en Fly, usa otro y cámbialo en los comandos.
-- **Prod:** `cruce-api-prod` (`https://cruce-api-prod.fly.dev`), desde el 24 dic 2026, con push de producción y el webhook de `movements`. Para el MCP de Cruce (cambio `mcp-cruce`) le falta `SUPABASE_ANON_KEY`: sin ella las páginas de consentimiento responden 503.
+- **Prod:** `cruce-api-prod` (`https://cruce-api-prod.fly.dev`), desde el 24 dic 2026, con push de producción, el webhook de `movements` y, desde el 25 dic 2026, las páginas de OAuth del MCP. Sin `SUPABASE_ANON_KEY` esas páginas responden 503.
 
 ### Una sola vez
 

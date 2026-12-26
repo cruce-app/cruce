@@ -20,7 +20,7 @@
 
 - [x] 3.1 Pruebas de Go (rojo primero): `GET /oauth/consent` y `GET /oauth/conexiones` responden HTML con CSP, `Referrer-Policy`, `Cache-Control: no-store`, la URL y la clave anónima del ambiente y nunca la `service_role`; `SUPABASE_ANON_KEY` llega en la configuración. Se verifica con `go test ./...`
 - [x] 3.2 Las rutas, la configuración y el HTML/JS embebidos: correo y código (`shouldCreateUser: false`), "<aplicación> quiere ver tus cruces y parches y anotar gastos en tus cruces.", "Permitir"/"No permitir" y los mensajes de la spec (código que no sirve, correo sin cuenta y solicitud vencida); "Tus conexiones" con "Quitar acceso". Se verifica con `gofmt`, `go vet`, `staticcheck` y `go test` en verde
-- [ ] 3.3 Recorrido local completo: `claude mcp add --transport http cruce-local http://127.0.0.1:54321/functions/v1/mcp`, autorizar en `http://127.0.0.1:8088/oauth/consent` con el código de mailpit, pedir el saldo, anotar un gasto que aparece en el simulador y quitar el acceso en "Tus conexiones"
+- [x] 3.3 (reemplazada el 25 dic 2026: no se hizo en local con Claude Code; el mismo recorrido se hizo con Claude contra testing y prod, 6.2 y 6.3) Recorrido local completo: `claude mcp add --transport http cruce-local http://127.0.0.1:54321/functions/v1/mcp`, autorizar en `http://127.0.0.1:8088/oauth/consent` con el código de mailpit, pedir el saldo, anotar un gasto que aparece en el simulador y quitar el acceso en "Tus conexiones"
 
 ## 4. Pantallas (MCP App)
 
@@ -41,9 +41,9 @@
 
 ## 6. Nube (con Joan)
 
-- [ ] 6.1 Testing: "Confirm email" y "Secure email change" activos (Authentication → Sign In / Providers → Email), claves asimétricas en el panel (y la app de iOS sigue entrando), servidor OAuth con registro automático, Site URL `https://cruce-api-testing.fly.dev`, `scripts/db-push.sh testing`, `scripts/functions-deploy.sh testing` y `fly deploy -a cruce-api-testing` con `SUPABASE_ANON_KEY`. Se verifica con el 401 de la función y con la página de consentimiento abierta
-- [ ] 6.2 Joan y Jesús conectan Cruce en Claude (web o escritorio) contra testing: ven sus cruces, anotan un gasto que aparece en "Cruce Test", ven las pantallas y quitan el acceso
-- [ ] 6.3 Prod: `cruce-api-prod` ya existe en Fly con el webhook de `movements` (cambio `testflight`); falta su `SUPABASE_ANON_KEY`, repetir 6.1 contra prod y conectar Claude a la cuenta real
+- [x] 6.1 Testing: "Confirm email" y "Secure email change" activos (Authentication → Sign In / Providers → Email), claves asimétricas en el panel (y la app de iOS sigue entrando), servidor OAuth con registro automático, Site URL `https://cruce-api-testing.fly.dev`, `scripts/db-push.sh testing`, `scripts/functions-deploy.sh testing` y `fly deploy -a cruce-api-testing` con `SUPABASE_ANON_KEY`. Se verifica con el 401 de la función y con la página de consentimiento abierta
+- [x] 6.2 (27 nov 2026: Joan lo conectó y confirmó que funciona; la conexión de Jesús no quedó registrada) Joan y Jesús conectan Cruce en Claude (web o escritorio) contra testing: ven sus cruces, anotan un gasto que aparece en "Cruce Test", ven las pantallas y quitan el acceso
+- [x] 6.3 Prod (25 dic 2026): el panel quedó como el de testing, la función `mcp` está desplegada (401 sin sesión), `cruce-api-prod` tiene `SUPABASE_ANON_KEY` (las páginas de permiso responden 200, solo con la clave publicable) y Joan conectó Claude a su cuenta real: vio el saldo, anotó un gasto y quitó el acceso
 
 ## Workflow follow-up
 

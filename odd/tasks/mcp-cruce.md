@@ -1,10 +1,10 @@
 # MCP de Cruce para Claude
-Objetivo: que Joan y Jesús consulten y anoten sus cuentas de Cruce desde Claude, con pantallas dentro del chat. Cambio de OpenSpec `mcp-cruce` (propuesto, sin implementar). Rama prevista: `feat/mcp-cruce`; un PR para el servidor y la conexión, y otro para las pantallas.
+Objetivo: que Joan y Jesús consulten y anoten sus cuentas de Cruce desde Claude, con pantallas dentro del chat. Cambio de OpenSpec `mcp-cruce` (cerrado el 25 dic 2026 y archivado). Rama: `feat/mcp-cruce`; un PR para el servidor y la conexión, y otro para las pantallas.
 Pruebas: pgTAP (`supabase test db --local`, Docker de Kiri en `~/.kiri/bin`), Deno (`deno test` en `supabase/functions/mcp`) y Go (`go test ./...` en `backend`).
 
 ## Specs
 
-Las specs completas están en `openspec/changes/mcp-cruce/specs/` (`conexion-claude` y `herramientas-claude`). Diseño en `openspec/changes/mcp-cruce/design.md`.
+Las specs completas están en `openspec/changes/archive/2026-12-25-mcp-cruce/specs/` (`conexion-claude` y `herramientas-claude`). Diseño en `openspec/changes/archive/2026-12-25-mcp-cruce/design.md`.
 
 - **S1 (alcance):** primera versión "Con anotar gastos": leer cruces y saldos, movimientos y parches con su "Para saldar", y anotar un gasto en un cruce abierto. Editar, borrar, saldar y anotar en parches quedan fuera.
 - **S2 (servidor):** "TypeScript en Supabase, vamos con eso": Edge Function `mcp` por ambiente, OAuth 2.1 de Supabase Auth con registro automático y RLS con el token de la persona.
@@ -71,3 +71,4 @@ Ruta: en línea, porque las unidades dependen unas de otras (la función necesit
   - pgTAP 595 en 23 archivos.
 - **L9 (23 nov 2026), recheck de T10:** los dos bloqueos pasan. Realtime: el token con el acceso quitado ya no recibe movimientos (tampoco en un canal que ya estaba abierto); el token vivo y la sesión de la app sí. `/signup` con contraseña: sin sesión, la dueña entra con su código a la misma cuenta y la contraseña da 400. pgTAP 595 y `scripts/mcp-local.sh` en verde. Siguiente: push y PR con el permiso de Joan; en la nube, 6.1 incluye "Confirm email" y "Secure email change".
 - **L10 (23 nov 2026):** PR cruce-app/cruce#5 abierto; CI en verde (changes, backend, core, functions y supabase, este último con `scripts/llave-local.sh`). Tarea 5.1 hecha. Auto-fix activo.
+- **L11 (25 dic 2026), nube y cierre:** testing quedó conectado el 27 nov 2026. En prod: panel configurado por Joan, función `mcp` desplegada con `scripts/functions-deploy.sh prod` y `SUPABASE_ANON_KEY` en Fly. Comprobado desde fuera: metadatos de OAuth 200, `mcp` 401 sin sesión, páginas de permiso 200 sin `sb_secret`. Joan conectó Claude a su cuenta real y confirmó: "Si ya funciono todo completamente" (saldo, anotar un gasto y quitar el acceso). El cambio se archiva; 3.3 (Claude Code en local) no se hizo y la reemplazan estos recorridos.
